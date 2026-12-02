@@ -1,0 +1,46 @@
+{
+  "host": "solidcraft-cli 0.53.0",
+  "passed": 4,
+  "checks": [
+    {
+      "entry": "gear",
+      "active_sketch": 1,
+      "anchor": "chosen_centre",
+      "centre": [
+        -38.0,
+        5.0
+      ],
+      "free_centre": false
+    },
+    {
+      "entry": "belt",
+      "active_sketch": 1,
+      "anchor": "chosen_centre",
+      "centre": [
+        -38.0,
+        5.0
+      ],
+      "free_centre": true
+    },
+    {
+      "entry": "pulley",
+      "active_sketch": 1,
+      "anchor": "chosen_centre",
+      "centre": [
+        -38.0,
+        5.0
+      ],
+      "free_centre": false
+    },
+    {
+      "entry": "internal",
+      "active_sketch": 1,
+      "anchor": "chosen_centre",
+      "centre": [
+        -38.0,
+        5.0
+      ],
+      "free_centre": false
+    }
+  ]
+}

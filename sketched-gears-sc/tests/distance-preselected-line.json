@@ -1,0 +1,13 @@
+{
+  "entry": "distance",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "distance",
+        "created": true
+      }
+    }
+  },
+  "design": "fixtures/preselected-line.json"
+}

@@ -1,0 +1,15 @@
+{
+  "entry": "belt",
+  "params": {
+    "center": [
+      {
+        "type": "external_sketch_point",
+        "sketch": 1,
+        "id": "hub"
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

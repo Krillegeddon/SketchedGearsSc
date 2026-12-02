@@ -1,0 +1,20 @@
+{
+  "entry": "gear",
+  "params": {
+    "center": [
+      {
+        "type": "sketch_point",
+        "id": "hub"
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "gear",
+        "created": true
+      }
+    }
+  },
+  "design": "fixtures/active.json"
+}

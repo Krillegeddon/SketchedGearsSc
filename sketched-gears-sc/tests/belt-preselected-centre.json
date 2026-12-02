@@ -1,0 +1,14 @@
+{
+  "entry": "belt",
+  "design": "fixtures/preselected.json",
+  "params": {},
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "belt",
+        "sketch": 1,
+        "created": true
+      }
+    }
+  }
+}

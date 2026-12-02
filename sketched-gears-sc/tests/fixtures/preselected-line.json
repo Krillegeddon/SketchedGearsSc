@@ -1,0 +1,63 @@
+[
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "Active"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "construction": true
+    }
+  },
+  {
+    "command": "sketch.point",
+    "params": {
+      "id": "hub",
+      "point": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "command": "sketch.point",
+    "params": {
+      "id": "back",
+      "point": [
+        10,
+        -4
+      ]
+    }
+  },
+  {
+    "command": "sketch.constraint.fix",
+    "params": {
+      "entity": "hub",
+      "fixed": true
+    }
+  },
+  {
+    "command": "select.set",
+    "params": {
+      "items": [
+        {
+          "type": "sketch_curve",
+          "id": "l1"
+        }
+      ]
+    }
+  }
+]

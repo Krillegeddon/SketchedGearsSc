@@ -1,0 +1,14 @@
+{
+  "entry": "internal",
+  "params": {
+    "teeth": "128",
+    "center": [
+      {
+        "type": "external_sketch_point",
+        "sketch": 1,
+        "id": "hub"
+      }
+    ]
+  },
+  "design": "fixtures/active.json"
+}

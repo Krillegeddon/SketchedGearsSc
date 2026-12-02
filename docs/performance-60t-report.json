@@ -1,0 +1,18 @@
+{
+  "host": "solidcraft-cli 0.53.0",
+  "plugin": "0.1.4",
+  "teeth": 60,
+  "module": "5 mm / PI",
+  "centre_mm": [
+    -38,
+    5
+  ],
+  "free_centre_plugin_ms": 25455.66,
+  "fixed_centre_plugin_ms": 468.944,
+  "fixed_repeat_plugin_ms": 445.183,
+  "contour_line_segments": 1200,
+  "construction_input_circles": 4,
+  "other_circles": 2,
+  "math_benchmark_native_us_per_master_sector": 0.534,
+  "note": "Native Rust math benchmark is isolated from WebAssembly startup, host calls and sketch solving. User document was not changed."
+}

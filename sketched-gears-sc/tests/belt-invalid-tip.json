@@ -1,0 +1,17 @@
+{
+  "entry": "belt",
+  "params": {
+    "tooth_height": "10",
+    "center": [
+      {
+        "type": "external_sketch_point",
+        "sketch": 1,
+        "id": "hub"
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input"
+  },
+  "design": "fixtures/active.json"
+}

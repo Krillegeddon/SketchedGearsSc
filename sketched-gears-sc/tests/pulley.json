@@ -1,0 +1,21 @@
+{
+  "entry": "pulley",
+  "params": {
+    "center": [
+      {
+        "type": "external_sketch_point",
+        "sketch": 1,
+        "id": "hub"
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "pulley",
+        "created": true
+      }
+    }
+  },
+  "design": "fixtures/active.json"
+}

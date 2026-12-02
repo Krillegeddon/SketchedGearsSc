@@ -1,0 +1,32 @@
+{
+  "entry": "rack",
+  "params": {
+    "pitch_line": [
+      {
+        "type": "sketch_curve",
+        "id": "l1"
+      }
+    ],
+    "start": [
+      {
+        "type": "sketch_point",
+        "id": "hub"
+      }
+    ],
+    "back": [
+      {
+        "type": "sketch_point",
+        "id": "back"
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "rack",
+        "created": true
+      }
+    }
+  },
+  "design": "fixtures/active.json"
+}

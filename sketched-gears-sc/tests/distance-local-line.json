@@ -1,0 +1,20 @@
+{
+  "entry": "distance",
+  "params": {
+    "line": [
+      {
+        "type": "sketch_curve",
+        "id": "l1"
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "distance",
+        "created": true
+      }
+    }
+  },
+  "design": "fixtures/active.json"
+}

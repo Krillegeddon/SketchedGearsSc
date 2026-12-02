@@ -1,0 +1,7 @@
+{
+  "passed": 2,
+  "checks": [
+    "two unnamed objects have unique IDs and independent geometry/dimensions",
+    "editor geometry selection reaches populated form request"
+  ]
+}

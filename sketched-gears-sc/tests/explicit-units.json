@@ -1,0 +1,16 @@
+{
+  "entry": "gear",
+  "params": {
+    "module": "1 mm",
+    "pressure_angle": "20 deg",
+    "fillet": "0.15 mm",
+    "center": [
+      {
+        "type": "external_sketch_point",
+        "sketch": 1,
+        "id": "hub"
+      }
+    ]
+  },
+  "design": "fixtures/active.json"
+}

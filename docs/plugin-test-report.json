@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "entry": "belt",
+      "journal": "test-output/cases/belt-invalid-tip.log",
+      "ms": 138,
+      "name": "belt-invalid-tip",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/belt.sc",
+      "entry": "belt",
+      "journal": "test-output/cases/belt.log",
+      "ms": 334,
+      "name": "belt",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/belt512.sc",
+      "entry": "belt",
+      "journal": "test-output/cases/belt512.log",
+      "ms": 2605,
+      "name": "belt512",
+      "status": "passed"
+    },
+    {
+      "entry": "distance",
+      "journal": "test-output/cases/distance-short.log",
+      "ms": 45,
+      "name": "distance-short",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/distance.sc",
+      "entry": "distance",
+      "journal": "test-output/cases/distance.log",
+      "ms": 54,
+      "name": "distance",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/distance512.sc",
+      "entry": "distance",
+      "journal": "test-output/cases/distance512.log",
+      "ms": 53,
+      "name": "distance512",
+      "status": "passed"
+    },
+    {
+      "entry": "edit",
+      "journal": "test-output/cases/edit.log",
+      "ms": 43,
+      "name": "edit",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/explicit-units.sc",
+      "entry": "gear",
+      "journal": "test-output/cases/explicit-units.log",
+      "ms": 326,
+      "name": "explicit-units",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "journal": "test-output/cases/gear-invalid-fillet.log",
+      "ms": 46,
+      "name": "gear-invalid-fillet",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/gear.sc",
+      "entry": "gear",
+      "journal": "test-output/cases/gear.log",
+      "ms": 311,
+      "name": "gear",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/gear128.sc",
+      "entry": "gear",
+      "journal": "test-output/cases/gear128.log",
+      "ms": 823,
+      "name": "gear128",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/gear8.sc",
+      "entry": "gear",
+      "journal": "test-output/cases/gear8.log",
+      "ms": 291,
+      "name": "gear8",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/internal.sc",
+      "entry": "internal",
+      "journal": "test-output/cases/internal.log",
+      "ms": 496,
+      "name": "internal",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/objects.sc",
+      "entry": "objects",
+      "journal": "test-output/cases/objects.log",
+      "ms": 47,
+      "name": "objects",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/pulley.sc",
+      "entry": "pulley",
+      "journal": "test-output/cases/pulley.log",
+      "ms": 220,
+      "name": "pulley",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/pulley511.sc",
+      "entry": "pulley",
+      "journal": "test-output/cases/pulley511.log",
+      "ms": 2059,
+      "name": "pulley511",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/rack.sc",
+      "entry": "rack",
+      "journal": "test-output/cases/rack.log",
+      "ms": 61,
+      "name": "rack",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/rack1.sc",
+      "entry": "rack",
+      "journal": "test-output/cases/rack1.log",
+      "ms": 53,
+      "name": "rack1",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/rack128.sc",
+      "entry": "rack",
+      "journal": "test-output/cases/rack128.log",
+      "ms": 87,
+      "name": "rack128",
+      "status": "passed"
+    },
+    {
+      "entry": "internal",
+      "journal": "test-output/cases/ring-invalid-base.log",
+      "ms": 46,
+      "name": "ring-invalid-base",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/ring128.sc",
+      "entry": "internal",
+      "journal": "test-output/cases/ring128.log",
+      "ms": 986,
+      "name": "ring128",
+      "status": "passed"
+    },
+    {
+      "design": "test-output/cases/timing8.sc",
+      "entry": "pulley",
+      "journal": "test-output/cases/timing8.log",
+      "ms": 230,
+      "name": "timing8",
+      "status": "passed"
+    }
+  ],
+  "failed": 0,
+  "passed": 22,
+  "plugin": "sketched-gears-sc",
+  "skipped": 0,
+  "version": "0.1.0"
+}

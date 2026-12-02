@@ -1,0 +1,21 @@
+{
+  "entry": "gear",
+  "design": "fixtures/endpoint-active.json",
+  "params": {
+    "center": [
+      {
+        "type": "external_sketch_point",
+        "sketch": 1,
+        "id": "l1.start"
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "gear",
+        "created": true
+      }
+    }
+  }
+}

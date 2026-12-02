@@ -1,0 +1,33 @@
+[
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "EndpointSketch"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "id": "l1",
+      "points": [
+        [
+          -38,
+          5
+        ],
+        [
+          -10,
+          5
+        ]
+      ],
+      "construction": true
+    }
+  },
+  {
+    "command": "sketch.constraint.fix",
+    "params": {
+      "entity": "l1",
+      "fixed": true
+    }
+  }
+]

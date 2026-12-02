@@ -1,0 +1,36 @@
+{
+  "host": "solidcraft-cli 0.53.0",
+  "passed": 3,
+  "checks": [
+    {
+      "entry": "active-start",
+      "active_sketch": 1,
+      "anchor": "l1.start",
+      "centre": [
+        -38.0,
+        5.0
+      ],
+      "existing_line": "l1"
+    },
+    {
+      "entry": "finished-start",
+      "active_sketch": 1,
+      "anchor": "l1.start",
+      "centre": [
+        -38.0,
+        5.0
+      ],
+      "existing_line": "l1"
+    },
+    {
+      "entry": "finished-end",
+      "active_sketch": 1,
+      "anchor": "l1.end",
+      "centre": [
+        -10.0,
+        5.0
+      ],
+      "existing_line": "l1"
+    }
+  ]
+}

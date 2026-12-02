@@ -1,0 +1,8 @@
+{
+  "entry": "belt",
+  "design": "fixtures/active.json",
+  "params": {},
+  "expect": {
+    "error": "invalid_input"
+  }
+}

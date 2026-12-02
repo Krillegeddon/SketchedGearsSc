@@ -1,0 +1,7 @@
+{
+  "entry": "edit",
+  "params": {},
+  "expect": {
+    "error": "invalid_input"
+  }
+}
