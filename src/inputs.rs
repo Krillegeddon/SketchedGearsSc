@@ -60,10 +60,24 @@ pub struct Inputs {
     pub expressions: BTreeMap<String, String>,
     pub params: Value,
 }
+pub use crate::timing_pitch::{is_timing, module_from_pitch, pitch_from_module};
+
 pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
+    if is_timing(kind) {
+        if let Some(pitch) = params.get("pitch").filter(|p| !p.is_null()) {
+            if !pitch.is_string() && !pitch.is_number() {
+                return Err(invalid("pitch", "Expected a number or pitch expression"));
+            }
+            let text = pitch.as_str().map(str::to_owned).unwrap_or(pitch.to_string());
+            params["module"] = json!(module_from_pitch(&text));
+        }
+    }
     let mut values: BTreeMap<String, f64> = BTreeMap::new();
     let mut expressions = BTreeMap::new();
     for spec in specs(kind) {
+        let display_key = if spec.key == "module" && is_timing(kind) && params.get("pitch").is_some() {
+            "pitch"
+        } else { spec.key };
         let raw = params
             .get(spec.key)
             .filter(|v| !v.is_null())
@@ -71,7 +85,7 @@ pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
             .unwrap_or(json!(spec.default));
         if !raw.is_string() && !raw.is_number() {
             return Err(invalid(
-                spec.key,
+                display_key,
                 "Expected a number or SolidCraft expression",
             ));
         }
@@ -80,7 +94,7 @@ pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
         let r = call("expr.evaluate", json!({"expression":text}))?;
         if r["ok"] != true || !r["defines"].is_null() {
             return Err(invalid(
-                spec.key,
+                display_key,
                 r["error"]
                     .as_str()
                     .unwrap_or("Use a value or parameter reference, not a parameter assignment"),
@@ -88,7 +102,7 @@ pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
         }
         let value = r["value"]
             .as_f64()
-            .ok_or_else(|| invalid(spec.key, "Expected numeric expression"))?;
+            .ok_or_else(|| invalid(display_key, "Expected numeric expression"))?;
         let actual = r["kind"].as_str().unwrap_or("");
         let (value, expression) = match (spec.unit, actual) {
             ("mm", "length") => (value / 10., format!("({text})/(1 cm)")),
@@ -98,13 +112,13 @@ pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
             ("", "unitless") => (value, format!("({text})")),
             _ => {
                 return Err(invalid(
-                    spec.key,
+                    display_key,
                     format!("Expected {}, got {actual}", spec.unit),
                 ));
             }
         };
         if !value.is_finite() {
-            return Err(invalid(spec.key, "Value must be finite"));
+            return Err(invalid(display_key, "Value must be finite"));
         }
         values.insert(spec.key.into(), value);
         expressions.insert(spec.key.into(), expression);
@@ -112,6 +126,9 @@ pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
     }
     let get = |k: &str| values[k];
     for (key, value) in &values {
+        let display_key = if key == "module" && is_timing(kind) && params.get("pitch").is_some() {
+            "pitch"
+        } else { key.as_str() };
         if key.ends_with("teeth") || key == "teeth" {
             let min = if kind == "rack" { 1. } else { 8. };
             let max = if matches!(kind, "gear" | "internal" | "rack") {
@@ -121,16 +138,16 @@ pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
             };
             if value.fract() != 0. || *value < min || *value > max {
                 return Err(invalid(
-                    key,
+                    display_key,
                     format!("Tooth count must be an integer from {min} to {max}"),
                 ));
             }
         } else if matches!(key.as_str(), "backlash" | "clearance") {
             if *value < 0. {
-                return Err(invalid(key, "Must be zero or greater"));
+                return Err(invalid(display_key, "Must be zero or greater"));
             }
         } else if *value <= 0. {
-            return Err(invalid(key, "Must be greater than zero"));
+            return Err(invalid(display_key, "Must be greater than zero"));
         }
     }
     if matches!(kind, "gear" | "internal" | "rack")

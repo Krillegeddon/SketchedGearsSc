@@ -31,7 +31,8 @@ for kind,(title,name,keys) in config.items():
     elif kind=='distance': props['line']=pick('Distance Line','sketch_curve')
     else: props['center']=pick('Centre Point','sketch_point')
     for key in keys: props[key]=dict(fields[key])
-    if kind in ('belt','pulley','distance'): props['module']['default']='5 mm / PI'
+    if kind in ('belt','pulley','distance'):
+        props = {('pitch' if k=='module' else k): (expr('Pitch','5 mm','Distance between teeth along the pitch line. Match belt and pulley pitch.') if k=='module' else v) for k,v in props.items()}
     if kind=='belt': props['teeth']['default']='64'
     if kind=='pulley': props['teeth']['default']='12'
     if kind=='internal': props['teeth']['default']='64'
@@ -42,7 +43,7 @@ for kind,(title,name,keys) in config.items():
     entries.append({'name':kind,'effect':'edit','dialog_hook':True,'input_schema':{'type':'object','additionalProperties':True,'title':title,'x-solidcraft-field-order':'declared','required':placement,'properties':props},'slots':[{'kind':'ribbon','name':'Sketch'}]})
 entries.append({'name':'edit','effect':'read','dialog_hook':True,'input_schema':{'type':'object','title':'Edit SketchedGears Object','required':['object'],'properties':{'object':dict(pick('Object','sketch_point'), **{'x-solidcraft-selection':{'version':1,'accept':['sketch_point','sketch_curve']},'description':"Select the object's centre/start point or master contour in the active sketch before opening Edit."})}},'slots':[{'kind':'ribbon','name':'Sketch'}]})
 entries.append({'name':'objects','effect':'read','input_schema':{'type':'object','properties':{}}})
-manifest={'id':'sketched-gears-sc','name':'SketchedGears','version':'0.1.6','min_host_version':'0.50.0',
+manifest={'id':'sketched-gears-sc','name':'SketchedGears','version':'0.1.7','min_host_version':'0.50.0',
  'description':'Involute gears, racks, internal gears, custom trapezoidal timing belts, pulleys and centre-distance lines as native parametric sketches.',
  'capabilities':['commands@0.2','storage@0.1','forms@0.1','dialog@0.1'],
  'runtime':{'module':'sketched-gears-sc.wasm','data_format':1,

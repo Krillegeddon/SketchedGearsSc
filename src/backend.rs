@@ -424,6 +424,11 @@ pub fn live_params(object: &Value) -> Result<Value, Error> {
             params[spec.key] = json!(format!("{display:.15}"));
         }
     }
+    if inputs::is_timing(kind) {
+        let module = params["module"].as_str().map(str::to_owned)
+            .unwrap_or_else(|| params["module"].to_string());
+        params["pitch"] = json!(inputs::pitch_from_module(&module));
+    }
     Ok(params)
 }
 
@@ -453,6 +458,11 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             .get(id)
             .ok_or_else(|| invalid("object_id", "Object no longer exists"))?;
         let mut merged = live_params(saved)?;
+        // Legacy API callers still supply module. Do not let a saved UI pitch
+        // override an explicit module update from those callers.
+        if p.get("module").is_some() && p.get("pitch").is_none() {
+            merged.as_object_mut().unwrap().remove("pitch");
+        }
         for (k, v) in p.as_object().unwrap() {
             merged[k] = v.clone();
         }

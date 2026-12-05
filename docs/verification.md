@@ -1,5 +1,11 @@
 # Verification
 
+## Timing pitch UI: 0.1.7, 2026-12-03
+
+The belt, pulley and distance forms now use **Pitch**, default `5 mm`. Module remains the internal representation and legacy API input; ordinary gear/rack/internal-gear Module fields are unchanged. New `pitch` expressions are converted once into module expressions. The editor converts saved module inputs back to pitch, including old objects and externally changed native dimensions. Shared source expressions are retained.
+
+Validation: seven local manifest tests; an isolated Rust expression roundtrip test; native host cases including all three pitch commands and invalid zero pitch; targeted native creation, pitch editing and legacy module editing for belt/pulley/distance via `tools/verify_pitch.py`. See [host report](plugin-test-report-0.1.7.json) and [pitch report](pitch-report-0.1.7.json). Interactive desktop clicks and the parallel Fusion UI are not verified here. Local installer: `dist/sketched-gears-sc-0.1.7.zip`; no installation, commit, push or release publication was performed.
+
 ## Local line selections: 0.1.6, 2026-12-01
 
 33 native host cases and six local tests pass. [Host report](plugin-test-report-0.1.6.json).

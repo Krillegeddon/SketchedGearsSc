@@ -1,3 +1,4 @@
+mod timing_pitch;
 wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 #[rustfmt::skip]
 mod generated;

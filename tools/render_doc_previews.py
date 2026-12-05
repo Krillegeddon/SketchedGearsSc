@@ -168,7 +168,7 @@ def render_timing():
     svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1310" height="620" viewBox="0 0 1310 620">',
          '<rect width="1310" height="620" fill="#f8fafc"/>',
          '<g font-family="sans-serif" fill="#172033"><text x="24" y="32" font-size="22">Matched timing family — mathematical preview</text>',
-         '<text x="24" y="58" font-size="14">Module 2 mm · Pitch 6.283 mm · Thickness 2 mm · Tooth height 1.2 mm · Wheels: clearance 0.1 mm</text></g>']
+         '<text x="24" y="58" font-size="14">Pitch 6.283 mm · Thickness 2 mm · Tooth height 1.2 mm · Wheels: clearance 0.1 mm</text></g>']
     for shape,z,cx,cy,scale,label in definitions:
         if shape is belt:
             r=shape.values[shape.name('outer_radius')]*scale
@@ -188,11 +188,12 @@ def render_timing():
 def render_distance():
     from reference.distance_geometry import distance_from_inputs
     # Use millimetres consistently for this diagram.
-    centre = distance_from_inputs((2, 64, 12, 24)).centre
+    module = 5/math.pi
+    centre = distance_from_inputs((module, 64, 12, 24)).centre
     scale = 4
     x1, cy = 120, 205
     x2 = x1 + centre * scale
-    r1, r2 = 12 * scale, 24 * scale
+    r1, r2 = module*6 * scale, module*12 * scale
     delta = (r2-r1)/(x2-x1)
     tangent = math.sqrt(1-delta*delta)
     ax, ay = x1-r1*delta, cy-r1*tangent
@@ -201,7 +202,7 @@ def render_distance():
 <rect width="920" height="430" fill="#f8fafc"/>
 <g font-family="sans-serif" fill="#172033">
 <text x="24" y="32" font-size="22">Timing Distance Line — nominal pitch geometry</text>
-<text x="24" y="58" font-size="14">Module 2 mm · Belt 64T · Pulleys 12T / 24T · Centre distance {centre:.6f} mm</text>
+<text x="24" y="58" font-size="14">Pitch 5 mm · Belt 64T · Pulleys 12T / 24T · Centre distance {centre:.6f} mm</text>
 </g>
 <path d="M {ax},{ay} L {bx},{by} A {r2},{r2} 0 1 1 {bx},{2*cy-by} L {ax},{2*cy-ay} A {r1},{r1} 0 0 1 {ax},{ay}" fill="none" stroke="#d97706" stroke-width="3"/>
 <g fill="#dbeafe" fill-opacity="0.6" stroke="#2563eb" stroke-dasharray="6 5">

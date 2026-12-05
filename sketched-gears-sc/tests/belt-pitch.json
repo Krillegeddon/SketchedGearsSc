@@ -1,0 +1,22 @@
+{
+  "entry": "belt",
+  "params": {
+    "center": [
+      {
+        "type": "external_sketch_point",
+        "sketch": 1,
+        "id": "hub"
+      }
+    ],
+    "pitch": "5 mm"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "kind": "belt",
+        "created": true
+      }
+    }
+  },
+  "design": "fixtures/active.json"
+}

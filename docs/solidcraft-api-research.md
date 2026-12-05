@@ -1,5 +1,7 @@
 # SolidCraft: API research and port design decisions
 
+The timing UI now accepts **Pitch** directly (default **5 mm**) for belts, pulleys and Distance Line. The editor displays pitch for existing timing objects as well. The internal geometry and stored module values described below remain module-based: `module = pitch / PI`. User expressions are converted at the UI boundary and remain linked. Standard gear/rack/internal-gear Module fields are unchanged.
+
 ## Line endpoints and finished sketches: 0.1.5, 2026-12-01
 
 The “Edit a 2D sketch” error was caused by an unconditional active-sketch requirement. The backend and dialog hook now accept a reference with an existing sketch owner even when no editor is active. Execution opens the owner's existing sketch through sketch.edit. A different active sketch is still rejected. No automatic fixing or new placement point is introduced.

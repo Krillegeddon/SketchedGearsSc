@@ -67,4 +67,16 @@ class ManifestTests(unittest.TestCase):
         m=json.loads((ROOT/'sketched-gears-sc/plugin.json').read_text())
         cases=[json.loads(p.read_text())['entry'] for p in (ROOT/'sketched-gears-sc/tests').glob('*.json')]
         self.assertEqual({e['name'] for e in m['runtime']['entries']},set(cases))
+    def test_timing_forms_use_pitch_and_gears_keep_module(self):
+        manifest=json.loads((ROOT/'sketched-gears-sc/plugin.json').read_text())
+        for entry in manifest['runtime']['entries']:
+            props=entry['input_schema']['properties']
+            if entry['name'] in ('belt','pulley','distance'):
+                self.assertNotIn('module',props)
+                self.assertEqual(props['pitch']['title'],'Pitch')
+                self.assertEqual(props['pitch']['default'],'5 mm')
+            elif entry['name'] in ('gear','rack','internal'):
+                self.assertIn('module',props)
+                self.assertNotIn('pitch',props)
+
 if __name__=='__main__':unittest.main()
