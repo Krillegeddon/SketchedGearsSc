@@ -46,11 +46,12 @@ pub fn specs(kind: &str) -> Vec<Spec> {
             s("thickness", 2., "mm"),
             s("tooth_height", 1.2, "mm"),
         ],
-        "distance" => vec![
-            s("module", 5. / std::f64::consts::PI, "mm"),
+        "length" => vec![
+            s("pitch", 5., "mm"),
             s("belt_teeth", 64., ""),
             s("wheel_one_teeth", 12., ""),
             s("wheel_two_teeth", 24., ""),
+            s("adjustment", 0., "mm"),
         ],
         _ => unreachable!(),
     }
@@ -136,12 +137,15 @@ pub fn read(kind: &str, mut params: Value) -> Result<Inputs, Error> {
             } else {
                 512.
             };
+            let (min, max) = if kind == "length" { (1., f64::INFINITY) } else { (min, max) };
             if value.fract() != 0. || *value < min || *value > max {
                 return Err(invalid(
                     display_key,
                     format!("Tooth count must be an integer from {min} to {max}"),
                 ));
             }
+        } else if key == "adjustment" {
+            // Signed centre-distance adjustment; finiteness was checked above.
         } else if matches!(key.as_str(), "backlash" | "clearance") {
             if *value < 0. {
                 return Err(invalid(display_key, "Must be zero or greater"));

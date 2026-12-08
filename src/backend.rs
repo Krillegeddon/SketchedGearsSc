@@ -18,7 +18,7 @@ fn point_at(inspect: &Value, id: &str) -> Result<Point, Error> {
         .ok_or_else(|| invalid("selection", format!("Point {id} no longer exists")))?;
     Ok([p["at"][0].as_f64().unwrap(), p["at"][1].as_f64().unwrap()])
 }
-fn line_ends(inspect: &Value, id: &str) -> Result<(String, String, Point, Point), Error> {
+pub(crate) fn line_ends(inspect: &Value, id: &str) -> Result<(String, String, Point, Point), Error> {
     let c = inspect["curves"]
         .as_array()
         .and_then(|cs| cs.iter().find(|c| c["id"] == id))
@@ -41,7 +41,6 @@ fn line_ends(inspect: &Value, id: &str) -> Result<(String, String, Point, Point)
 #[derive(Clone)]
 struct Frame {
     origin: String,
-    at: Point,
     x: [String; 2],
     y: [String; 2],
     direction: Point,
@@ -49,10 +48,9 @@ struct Frame {
     rack_sign: f64,
 }
 impl Frame {
-    fn radial(origin: String, at: Point) -> Self {
+    fn radial(origin: String, _at: Point) -> Self {
         Self {
             origin,
-            at,
             x: ["1".into(), "0".into()],
             y: ["0".into(), "1".into()],
             direction: [1., 0.],
@@ -302,93 +300,6 @@ fn update_inputs(input: &Inputs, records: &mut Value) -> Result<(), Error> {
     call("parameters.change", json!({"changes":changes}))?;
     Ok(())
 }
-fn distance_values(v: &BTreeMap<String, f64>) -> Result<(f64, Vec<f64>), Error> {
-    let m = v["module"];
-    let l = std::f64::consts::PI * m * v["belt_teeth"];
-    let a = m * v["wheel_one_teeth"] / 2.;
-    let b = m * v["wheel_two_teeth"] / 2.;
-    let d = (a - b).abs();
-    let perimeter = |c: f64| {
-        2. * c * (1. - (d / c).powi(2)).sqrt()
-            + std::f64::consts::PI * (a + b)
-            + 2. * d * (d / c).asin()
-    };
-    if l + 1e-10 < perimeter(a + b) {
-        return Err(invalid(
-            "belt_teeth",
-            "The belt is too short for two nonoverlapping pitch circles",
-        ));
-    }
-    let mut c = (l - std::f64::consts::PI * (a + b)) / 2.;
-    let mut values = vec![c];
-    for _ in 0..8 {
-        c -= (perimeter(c) - l) / (2. * (1. - (d / c).powi(2)).sqrt());
-        values.push(c);
-    }
-    if !c.is_finite() || c + 1e-9 < a + b || (perimeter(c) - l).abs() > 1e-9 * l {
-        return Err(invalid(
-            "belt_teeth",
-            "Centre-distance solver did not converge",
-        ));
-    }
-    Ok((c, values))
-}
-fn emit_distance(
-    input: &Inputs,
-    refs: &BTreeMap<String, String>,
-    origin: &str,
-    at: Point,
-    line: Option<&str>,
-    name: &str,
-) -> Result<Value, Error> {
-    let (centre, values) = distance_values(&input.values)?;
-    let m = &refs["module"];
-    let length = format!("(PI*({m})*({}))", refs["belt_teeth"]);
-    let a = format!("(({m})*({})/2)", refs["wheel_one_teeth"]);
-    let b = format!("(({m})*({})/2)", refs["wheel_two_teeth"]);
-    let d = format!("abs({a}-{b})");
-    let mut previous = String::new();
-    for (i, value) in values.iter().enumerate() {
-        let expression = if i == 0 {
-            format!("({length}-PI*({a}+{b}))/2")
-        } else {
-            let t = format!("sqrt(1-({d}/({previous}))*({d}/({previous})))");
-            format!(
-                "({previous})-(2*({previous})*({t})+PI*({a}+{b})+2*{d}*(asin({d}/({previous}))/(1 rad))-{length})/(2*({t}))"
-            )
-        };
-        let circle = call(
-            "sketch.circle.center",
-            json!({"center":origin,"radius":(0.05+0.01*value)/2.,"construction":true,"connect":false}),
-        )?;
-        let dim = call(
-            "sketch.dimension",
-            json!({"entities":[circle["curves"][0]],"type":"diameter","value":format!("0.05 mm+(0.01 mm)*({expression})"),"scale_sketch":false}),
-        )?;
-        previous = format!("({}-0.05 mm)/(0.01 mm)", dim["param"].as_str().unwrap());
-    }
-    let minimum = format!("({a}+{b})");
-    let r = format!("({d}/{minimum})");
-    let perimeter = format!("(2*{minimum}*sqrt(1-{r}*{r})+PI*{minimum}+2*{d}*(asin({r})/(1 rad)))");
-    let final_expr =
-        format!("(10 mm)*({previous}) + (0 mm)*sqrt({length}+0.0000000001-{perimeter})");
-    let line: String = if let Some(l) = line {
-        l.into()
-    } else {
-        let end = create_point(&format!("{name}_end"), json!([at[0] + centre * 10., at[1]]))?;
-        let result = call(
-            "sketch.line",
-            json!({"points":[origin,end],"infer":true,"construction":true}),
-        )?;
-        result["created"]["curves"][0].as_str().unwrap().into()
-    };
-    let dim = call(
-        "sketch.dimension",
-        json!({"entities":[line],"type":"length","value":final_expr,"scale_sketch":false}),
-    )?;
-    Ok(json!({"line":line,"dimension":dim["param"],"centre_distance_mm":centre*10.}))
-}
-
 /// Honour edits made directly to the native carrier dimensions. Keep a saved
 /// source expression while its native carrier expression is unchanged.
 /// This read path cannot call expr.evaluate: the host classifies that as edit.
@@ -441,18 +352,6 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
         .as_object()
         .cloned()
         .unwrap_or_default();
-    if kind == "distance" && p["object_id"].as_str().unwrap_or("").is_empty() {
-        if let Some(line) = selected(&p, "line") {
-            if let Some((id, object)) = objects.iter().find(|(_, o)| {
-                o["kind"] == "distance"
-                    && o["sketch"] == line["sketch"]
-                    && o["geometry"]["line"] == line["id"]
-            }) {
-                p["object_id"] = json!(id);
-                p["name"] = object["params"]["name"].clone();
-            }
-        }
-    }
     if let Some(id) = p["object_id"].as_str().filter(|s| !s.is_empty()) {
         let saved = objects
             .get(id)
@@ -472,7 +371,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
 
     let object_id = input.params["object_id"].as_str().unwrap_or("").to_string();
     let doc = call("document.inspect", json!({}))?;
-    for key in ["center", "pitch_line", "start", "back", "line"] {
+    for key in ["center", "pitch_line", "start", "back"] {
         if let Some(picks) = input.params.get_mut(key).and_then(Value::as_array_mut) {
             for pick in picks {
                 *pick = crate::dialog::normalize_reference(pick, &doc["active_sketch"]);
@@ -502,18 +401,13 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             let origin = point_at(&inspect, object["anchor"].as_str().unwrap())?;
             input.values.insert("height".into(), point[0] - origin[0]);
         }
-        if kind == "distance" {
-            distance_values(&input.values)?;
-        } else {
-            shape(kind, &input)?;
-        }
+        shape(kind, &input)?;
         // Placement and selection belong to the saved object, not editable form values.
         for k in [
             "center",
             "pitch_line",
             "start",
             "back",
-            "line",
             "sketch",
             "center_x",
             "center_y",
@@ -538,10 +432,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
         }
         let mut updated = object;
         update_inputs(&input, &mut updated["inputs"])?;
-        if kind == "distance" {
-            updated["geometry"]["centre_distance_mm"] =
-                json!(distance_values(&input.values)?.0 * 10.);
-        } else if kind != "rack" {
+        if kind != "rack" {
             updated["geometry"]["pitch_diameter_mm"] =
                 json!(input.values["module"] * input.values["teeth"] * 10.);
         }
@@ -553,7 +444,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
         objects.insert(object_id.clone(), updated);
         call("storage.set", json!({"document":{"objects":objects}}))?;
         return Ok(
-            json!({"name":object_id,"kind":kind,"edited":true,"centre_distance_mm":if kind=="distance" {Some(distance_values(&input.values)?.0*10.)}else{None}}),
+            json!({"name":object_id,"kind":kind,"edited":true}),
         );
     }
     // Internal identity only. Every Create run allocates the next free prefix;
@@ -564,7 +455,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
         "belt" => "Belt",
         "pulley" => "Pulley",
         "internal" => "Ring",
-        _ => "Distance",
+        _ => unreachable!(),
     };
     let name = if let Some(name) = input.params["name"].as_str() {
         name.to_string()
@@ -604,8 +495,6 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
     }
     let keys = if kind == "rack" {
         vec!["pitch_line", "start", "back"]
-    } else if kind == "distance" {
-        vec!["line"]
     } else {
         vec!["center"]
     };
@@ -646,7 +535,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             ));
         }
         let s = picks[0].clone();
-        let expected = if matches!(*key, "line" | "pitch_line") {
+        let expected = if *key == "pitch_line" {
             "external_sketch_curve"
         } else {
             "external_sketch_point"
@@ -681,7 +570,6 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
     };
     let mut frame = Frame::radial(String::new(), [0., 0.]);
     let mut height_expression = None;
-    let mut line_id = None;
     if let Some(inspect) = &inspect {
         if kind == "rack" && chosen.len() == 3 {
             let id = |key: &str| {
@@ -722,7 +610,6 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             let uy = format!("({ey}/(1 mm))/({norm})");
             frame = Frame {
                 origin: start.clone(),
-                at: ps,
                 x: [format!("{sign}*({ux})"), format!("{sign}*({uy})")],
                 y: [format!("{}*({uy})", -side), format!("{side}*({ux})")],
                 direction: [sign * u[0], sign * u[1]],
@@ -737,13 +624,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             ));
         } else if let Some((_, s)) = chosen.first() {
             let id = s["id"].as_str().unwrap().to_string();
-            if kind == "distance" {
-                let (a, _, pa, _) = line_ends(inspect, &id)?;
-                frame = Frame::radial(a, pa);
-                line_id = Some(id);
-            } else {
-                frame = Frame::radial(id.clone(), point_at(inspect, &id)?);
-            }
+            frame = Frame::radial(id.clone(), point_at(inspect, &id)?);
         }
     }
     if kind == "rack" && input.values["height"] <= 1.25 * input.values["module"] {
@@ -752,12 +633,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             "Back Point must be farther than 1.25 × Module from Pitch Line",
         ));
     }
-    let model = if kind == "distance" {
-        distance_values(&input.values)?;
-        None
-    } else {
-        Some(shape(kind, &input)?)
-    };
+    let model = shape(kind, &input)?;
     let sketch = call("sketch.edit", json!({"sketch":target}))?["sketch"].clone();
     // A reference rack's depth remains a live coordinate expression through its
     // helper point; ordinary dimension expressions cannot read point coordinates.
@@ -769,25 +645,9 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
     if let Some(e) = height_expression {
         records["height"]["source_expression"] = json!(e);
     }
-    let geometry = if let Some(m) = &model {
-        emit_shape(
-            m,
-            Compiler::new(m, refs),
-            kind,
-            &name,
-            &frame,
-            input.values["teeth"],
-        )?
-    } else {
-        emit_distance(
-            &input,
-            &refs,
-            &frame.origin,
-            frame.at,
-            line_id.as_deref(),
-            &name,
-        )?
-    };
+    let geometry = emit_shape(
+        &model, Compiler::new(&model, refs), kind, &name, &frame, input.values["teeth"],
+    )?;
     let result = call("sketch.solve", json!({}))?;
     if result["status"] != "solved" {
         return Err(invalid(

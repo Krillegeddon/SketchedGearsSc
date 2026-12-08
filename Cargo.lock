@@ -172,7 +172,7 @@ dependencies = [
 
 [[package]]
 name = "sketched-gears-sc"
-version = "0.1.7"
+version = "0.1.11"
 dependencies = [
  "serde_json",
  "wit-bindgen",

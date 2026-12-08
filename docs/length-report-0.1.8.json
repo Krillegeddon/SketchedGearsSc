@@ -1,0 +1,18 @@
+[
+  {
+    "test": "one dimension, signed adjustment, shared expressions, reuse, no metadata, save/reopen",
+    "passed": true
+  },
+  {
+    "test": "reuse ordinary line and reversed endpoint dimensions",
+    "passed": true
+  },
+  {
+    "test": "finished sketch reopens with original geometry",
+    "passed": true
+  },
+  {
+    "test": "positive integer counts beyond profile-generation limits",
+    "passed": true
+  }
+]

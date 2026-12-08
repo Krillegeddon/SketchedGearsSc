@@ -1,6 +1,6 @@
 //! Timing form expressions; stored geometry remains module-based.
 pub fn is_timing(kind: &str) -> bool {
-    matches!(kind, "belt" | "pulley" | "distance")
+    matches!(kind, "belt" | "pulley")
 }
 
 pub fn module_from_pitch(text: &str) -> String {

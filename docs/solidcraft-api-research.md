@@ -1,6 +1,6 @@
 # SolidCraft: API research and port design decisions
 
-The timing UI now accepts **Pitch** directly (default **5 mm**) for belts, pulleys and Distance Line. The editor displays pitch for existing timing objects as well. The internal geometry and stored module values described below remain module-based: `module = pitch / PI`. User expressions are converted at the UI boundary and remain linked. Standard gear/rack/internal-gear Module fields are unchanged.
+The timing UI now accepts **Pitch** directly (default **5 mm**) for belts and pulleys. The editor displays pitch for existing timing objects as well. The internal geometry and stored module values described below remain module-based: `module = pitch / PI`. User expressions are converted at the UI boundary and remain linked. Standard gear/rack/internal-gear Module fields are unchanged.
 
 ## Line endpoints and finished sketches: 0.1.5, 2026-12-01
 
@@ -44,7 +44,7 @@ Capabilities: `commands@0.2`, `storage@0.1`, `forms@0.1`. Every command used is 
 
 `tools/generate_models.py` reads the original expression graphs and generates two representations in `src/generated.rs`: numerical Rust for validation and native SolidCraft expressions for persistence. Involute, root fillet and timing profile mathematics thus have one source. The generator converts cm/rad to dimensionless calculations; the adapter makes mm/unit conversion explicit at the host boundary. Native trigonometric functions receive radian units and inverse trigonometric results are divided by `1 rad`.
 
-`src/inputs.rs` evaluates user expressions with `expr.evaluate`, without creating parameters. `src/model.rs` expands generated identifiers token by token and binds previously created helper points. `src/backend.rs` creates input dimensions, coordinate expressions, contour lines, patterns, calculated distance and metadata. `src/lib.rs` exposes commands and opens prefilled native forms through `forms.open`.
+`src/inputs.rs` evaluates user expressions with `expr.evaluate`, without creating parameters. `src/model.rs` expands generated identifiers token by token and binds previously created helper points. `src/backend.rs` creates input dimensions, coordinate expressions, contour lines, patterns and metadata. `src/lib.rs` exposes commands and opens prefilled native forms through `forms.open`.
 
 ## Why this differs from Fusion
 
@@ -55,14 +55,12 @@ Capabilities: `commands@0.2`, `storage@0.1`, `forms@0.1`. Every command used is 
 | Menu names and forms through the manifest | SolidCraft does not allow a copy of Fusion's own dialog widgets. The Sketch tab gets the SketchedGears group; the same features are available in Plugins. |
 | Editor opens by object name | Saved operations' own forms can be opened through forms@0.1. This version uses names instead of Fusion's Object dropdown/Pick Object. CLI/MCP can list objects through `objects`. |
 | Calculated information fields after execution | Pitch Diameter and Centre Distance are returned in the run result; the initial port lacks Fusion's live read-only information fields in the dialog. SolidCraft's dialog hook can be added later without changing native geometry. The saved geometry report updates during plugin editing; it is a run report, not a callback-driven live view of later external parameter changes. |
-| Extra name for Distance Line | Provides a clear persistent identity in the same editor and storage as other objects. No automatic link between belt, pulley and line is introduced. |
 | Existing sketch or new XY/XZ/YZ sketch | Allows working defaults even in an empty document. With point/line selection, the plugin works in their sketch. |
 | Coordinate expressions instead of two distance dimensions per contour point | SolidCraft has native expressions such as `p1.x` and `p1.y`. They create a fixation that continues to follow source points and parameters without a callback. |
 | Inputs in small construction-circle diameter dimensions | Preserves the absence of automatic User Parameters and supports zero backlash/clearance through a positive offset. Codec: `diameter = 0.1*(index+1) mm + 0.1 mm * internal_value`; internal lengths are cm, angles rad. |
 | Long calculations materialized in helper points | A native coordinate string is limited to 4096 bytes. Early binding of long DAG nodes keeps root fillet expressions short and preserves native dependencies. |
 | Two timing patterns | A circular sketch pattern allows at most 500 instances. Two partial, interleaved patterns with `ceil(z/2)` and `floor(z/2)` instances support the full 8–512 range, including odd z and changes between even/odd. The step is `720/z` degrees; the second master tooth is offset by `360/z`. |
 | Back Point depth through a helper point | Point coordinates are allowed in coordinate expressions but not in an ordinary dimension expression. The reference rack's depth therefore follows an expression-driven helper point rather than an extra height dimension that would lose the link. The rack's pattern direction references the pitch line natively. |
-| Distance solver in nine native circle dimensions | Preserves the original initial value + eight Newton steps without a plugin callback. SolidCraft 0.50 lacks the expression comparisons/`if` used in Fusion. A `sqrt(L - L_min + epsilon)` domain condition preserves invalidity checking when a later parameter change makes the belt too short. |
 | Compact solver report after creation | Full `sketch.inspect` of a large ring gear exceeded the host's 1 MiB response limit. `sketch.solve` is sufficient for the final check; the normal editor reads compact document/parameter data. Reference selection still requires full sketch inspection. |
 
 ## Same model, same mechanical limitations
@@ -78,3 +76,5 @@ A later edit changes only native input-dimension expressions. The host's coordin
 - Sketch names, original references and object names cannot be changed in the object's editing form. Move the user's original points with sketch tools.
 - Moving Back Point across the line or across the perpendicular through the start point does not reverse an existing rack. Tooth side/direction are chosen at creation.
 - No promise of physically working TPU fit or an interference-free gear pair. These require separate testing.
+
+Length Constraint is implemented separately in `src/length.rs`: one ordinary aligned dimension stores the approximate open-belt expression and signed adjustment, with no helper geometry or object metadata.

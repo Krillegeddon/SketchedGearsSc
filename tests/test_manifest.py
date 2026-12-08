@@ -41,7 +41,7 @@ class ManifestTests(unittest.TestCase):
             kind=entry['name']
             if kind in ('edit','objects'):continue
             schema=entry['input_schema'];props=schema['properties']
-            keys=['pitch_line','start','back'] if kind=='rack' else ['line'] if kind=='distance' else ['center']
+            keys=['pitch_line','start','back'] if kind=='rack' else ['line'] if kind=='length' else ['center']
             with self.subTest(entry=kind):
                 self.assertEqual(schema['required'],keys)
                 self.assertFalse(set(props)&{'sketch','plane','center_x','center_y','angle','height'})
@@ -51,6 +51,17 @@ class ManifestTests(unittest.TestCase):
                     self.assertEqual(props[key]['maxItems'],1)
         self.assertNotIn('sketch.create',manifest['runtime']['commands'])
         self.assertNotIn('sketch.finish',manifest['runtime']['commands'])
+        entries={e['name']:e for e in manifest['runtime']['entries']}
+        self.assertEqual(entries['length']['input_schema']['title'],'Length Constraint')
+        self.assertEqual(entries['length']['input_schema']['properties']['adjustment']['default'],'0 mm')
+        self.assertEqual(entries['pulley']['input_schema']['title'],'Timing Pulley')
+        self.assertEqual(entries['edit']['input_schema']['title'],'Edit Object')
+        self.assertEqual(list(entries).index('length'),list(entries).index('belt')+1)
+        self.assertNotIn('ribbon_groups',manifest['runtime'])
+        for entry in entries.values():
+            self.assertFalse(entry['model_group'])
+            slots=entry.get('slots',[])
+            self.assertEqual([s['name'] for s in slots],[] if entry['name']=='objects' else ['Sketch'])
     def test_no_user_name_fields(self):
         manifest=json.loads((ROOT/'sketched-gears-sc/plugin.json').read_text())
         for entry in manifest['runtime']['entries']:
@@ -71,7 +82,7 @@ class ManifestTests(unittest.TestCase):
         manifest=json.loads((ROOT/'sketched-gears-sc/plugin.json').read_text())
         for entry in manifest['runtime']['entries']:
             props=entry['input_schema']['properties']
-            if entry['name'] in ('belt','pulley','distance'):
+            if entry['name'] in ('belt','pulley','length'):
                 self.assertNotIn('module',props)
                 self.assertEqual(props['pitch']['title'],'Pitch')
                 self.assertEqual(props['pitch']['default'],'5 mm')

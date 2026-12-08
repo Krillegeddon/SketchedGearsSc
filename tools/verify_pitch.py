@@ -4,12 +4,11 @@ import json
 import math
 from pathlib import Path
 from verify_host import run, plugin, command
-from reference.distance_geometry import distance_from_inputs
 
 
 def main():
     report = []
-    for kind, name in (('belt', 'Belt01'), ('pulley', 'Pulley01'), ('distance', 'Distance01')):
+    for kind, name in (('belt', 'Belt01'), ('pulley', 'Pulley01')):
         replies = run('pitch-'+kind, [
             command('parameters.add', name='DrivePitch', expression='5 mm'),
             plugin(kind, pitch='DrivePitch'), plugin('objects'),
@@ -20,12 +19,8 @@ def main():
         for index, pitch in ((2, 5.), (4, 6.), (6, 5.)):
             obj = replies[index]['result'][name]
             geom = obj['geometry']
-            if kind == 'distance':
-                expected = distance_from_inputs((pitch/math.pi,64,12,24)).centre
-                assert math.isclose(geom['centre_distance_mm'], expected, rel_tol=1e-10)
-            else:
-                teeth = 64 if kind=='belt' else 12
-                assert math.isclose(geom['pitch_diameter_mm'], pitch*teeth/math.pi, rel_tol=1e-10)
+            teeth = 64 if kind=='belt' else 12
+            assert math.isclose(geom['pitch_diameter_mm'], pitch*teeth/math.pi, rel_tol=1e-10)
         # Ensure source linkage survives creation; no numerical snapshot replaces it.
         assert replies[2]['result'][name]['params']['pitch'] == 'DrivePitch'
         report.append({'kind':kind, 'create_pitch':5, 'edit_pitch':6, 'legacy_module_edit':True, 'passed':True})

@@ -15,7 +15,6 @@ from reference.geometry import build_tooth
 from reference.rack_geometry import build_rack
 from reference.internal_geometry import build_internal_gear
 from reference.belt_geometry import build_belt, build_timing_wheel
-from reference.distance_geometry import distance_from_inputs
 
 PACKAGE=ROOT/'sketched-gears-sc'
 OUTPUT=ROOT/'test-output'/'integration'
@@ -40,7 +39,7 @@ def run(name,commands,source=None,save=True):
         cmd=step['command'];p=step.get('params',{})
         if cmd in ('sketch.create','sketch.edit'):active=True;created=True
         if cmd=='sketch.finish':active=False
-        if cmd=='plugin.run' and p['entry'] in ('gear','rack','internal','belt','pulley','distance'):
+        if cmd=='plugin.run' and p['entry'] in ('gear','rack','internal','belt','pulley'):
             kind=p['entry'];v=p['params']
             if not v.get('object_id') and not any(v.get(k) for k in ('center','pitch_line','line')):
                 if not created:
@@ -54,10 +53,6 @@ def run(name,commands,source=None,save=True):
                     prepared.extend([command('sketch.line',points=[[x,y],[x+40,y]],ids=[obj+'_pitch'],construction=True),
                         command('sketch.point',id=obj+'_start',point=[x,y]),command('sketch.point',id=obj+'_back',point=[x+10,y-depth])])
                     v.update(pitch_line=[ref('curve',obj+'_pitch')],start=[ref('point',obj+'_start')],back=[ref('point',obj+'_back')])
-                elif kind=='distance':
-                    prepared.extend([command('sketch.line',points=[[x,y],[x+100,y]],ids=[obj+'_line'],construction=True),
-                                     command('sketch.constraint.fix',entity=obj+'_line.start')])
-                    v['line']=[ref('curve',obj+'_line')]
                 else:
                     prepared.append(command('sketch.point',id='chosen_hub_'+obj,point=[x,y]))
                     prepared.append(command('sketch.constraint.fix',entity='chosen_hub_'+obj,fixed=True))
@@ -119,20 +114,6 @@ def test_solids():
         assert_volume(reopened[0],contour(kind,edited)*3)
         yield {'test':f'{kind}: create, extrude, edit all inputs, reopen','volume_before_mm3':before,'volume_after_mm3':after}
 
-def test_distance():
-    p={'module':2,'belt_teeth':64,'wheel_one_teeth':12,'wheel_two_teeth':24,'center_x':30,'center_y':20}
-    q={'module':1.8,'belt_teeth':72,'wheel_one_teeth':16,'wheel_two_teeth':28}
-    r=run('distance',[plugin('distance',**p),command('sketch.inspect',sketch=1),plugin('distance',object_id='Distance01',**q),command('sketch.inspect',sketch=1)])
-    for result,inspect,values in [(r[0],r[1],p),(r[2],r[3],q)]:
-        points={p['id']:p['at'] for p in inspect['points']}
-        curve=next(c for c in inspect['curves'] if c['type']=='line')
-        a,b=points[curve['start']],points[curve['end']]
-        distance=math.dist(a,b)
-        expected=distance_from_inputs([values['module'],values['belt_teeth'],values['wheel_one_teeth'],values['wheel_two_teeth']]).centre
-        assert math.isclose(distance,expected,rel_tol=1e-9),(distance,expected)
-        assert a==[30.,20.],a
-    yield {'test':'distance: offset placement and edit four inputs','centre_distance_mm':distance}
-
 def test_user_parameter():
     # Native expressions must rebuild the solid without invoking the plugin again.
     r=run('shared-parameter',[command('parameters.add',name='DriveModule',expression='1 mm'),plugin('gear',module='DriveModule'),
@@ -160,13 +141,6 @@ def test_references():
     assert_volume(r[12],contour('rack',{'height':5})*3)
     assert_volume(r[14],contour('rack',{'height':5,'module':1.1,'teeth':9})*3)
     yield {'test':'rack: existing pitch/start/back references, move Back Point, edit preserves link'}
-    steps=[command('sketch.create',plane='XY',name='DistanceReference'),command('sketch.line',points=[[30,20],[100,20]],construction=True),
-           plugin('distance',line=[ref('curve','l1')],module='2 mm'),command('sketch.inspect',sketch=1)]
-    r=run('distance-reference',steps)
-    ins=r[-1];ps={p['id']:p['at'] for p in ins['points']};line=next(c for c in ins['curves'] if c['id']=='l1')
-    expected=distance_from_inputs([2,64,12,24]).centre
-    assert math.isclose(math.dist(ps[line['start']],ps[line['end']]),expected,rel_tol=1e-9)
-    yield {'test':'distance: dimension existing sketch line'}
     steps=[command('sketch.create',plane='XY',name='GearReference'),command('sketch.point',id='hub',point=[30,20]),
            plugin('gear',center=[ref('point','hub')]),command('sketch.finish'),command('solid.extrude',distance='3 mm',operation='new'),command('inspect.measure')]
     r=run('gear-reference',steps)
@@ -207,17 +181,9 @@ def test_rack_one_edit():
     assert_volume(r[-1],contour('rack',{'teeth':5})*3)
     yield {'test':'rack: edit native pattern from one tooth to five after Extrude'}
 
-def test_distance_reuse():
-    r=run('distance-reuse',[command('sketch.create',plane='XY'),command('sketch.line',points=[[0,0],[100,0]],construction=True),
-        plugin('distance',line=[ref('curve','l1')]),command('sketch.inspect',sketch=1),
-        plugin('distance',line=[ref('curve','l1')],belt_teeth='72'),command('sketch.inspect',sketch=1),command('storage.get',plugin='sketched-gears-sc')])
-    assert len(r[3]['curves'])==len(r[5]['curves'])
-    assert len(r[-1]['document']['objects'])==1
-    yield {'test':'distance: rerun on marked line reuses dimensions and definition'}
-
 def main():
     reports=[];start=time.time()
-    for test in [test_solids,test_distance,test_user_parameter,test_references,test_native_edit,test_multiple_objects,test_rack_frames,test_rack_one_edit,test_distance_reuse]:
+    for test in [test_solids,test_user_parameter,test_references,test_native_edit,test_multiple_objects,test_rack_frames,test_rack_one_edit]:
         for report in test():
             reports.append(report);print('PASS',report['test'],flush=True)
     result={'passed':len(reports),'seconds':round(time.time()-start,2),'checks':reports}

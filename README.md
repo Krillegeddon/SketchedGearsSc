@@ -6,15 +6,17 @@ SketchedGears creates standard parametric sketch objects in SolidCraft. Select a
 
 ![A gear created with SketchedGears and extruded in SolidCraft](docs/solidcraft-gear.png)
 
-[Install](#install) · [Get started](#get-started) · [Commands](#commands) · [Gears](#sketched-cogwheel) · [Racks](#sketched-rack) · [Timing belts](#sketched-timing-belt-and-timing-cogwheel) · [Centre distance](#sketched-timing-distance-line) · [Internal gears](#sketched-internal-gear) · [Limitations](#limitations-and-test-status) · [Build from source](#build-from-source)
+[Install](#install) · [Get started](#get-started) · [Commands](#commands) · [Gears](#cogwheel) · [Racks](#rack) · [Timing belts](#timing-belt-and-timing-pulley) · [Centre distance](#length-constraint) · [Internal gears](#internal-gear) · [Limitations](#limitations-and-test-status) · [Build from source](#build-from-source)
 
 ## Install
 
-Current version: **0.1.7**. Tested with **SolidCraft CLI 0.53.0 on Linux**.
+Current version: **0.1.11**. Tested with **SolidCraft CLI 0.58.3 on Linux**.
 
-1. Download [sketched-gears-sc-0.1.7.zip](dist/sketched-gears-sc-0.1.7.zip).
+1. Download [sketched-gears-sc-0.1.11.zip](dist/sketched-gears-sc-0.1.11.zip).
 2. Open **Preferences → Plugins → Install plugin…** in SolidCraft and select the ZIP file.
-3. Open **Plugins → SketchedGears**, or the **SketchedGears** group on the Sketch tab.
+3. Use the individual command buttons in the **SketchedGears** group in the Sketch editor.
+
+Requires **SolidCraft 0.58.3 or later**. The command buttons appear side by side in the Sketch editor only. Each opens its command form directly. List Objects remains available through the API.
 
 The ZIP contains a ready-to-use WebAssembly plugin. GitHub's **Source code (zip)** contains source code and cannot be used as an installation package. The plugin works only in the open document and requests no file, network or application permissions.
 
@@ -24,7 +26,7 @@ To create a gear or a circular timing belt:
 
 1. Open your 2D sketch for editing and exit any active drawing tool with **Esc**.
 2. Select an existing centre point. A line endpoint also works.
-3. Open **Sketched Cogwheel** or **Sketched Timing Belt**. The point fills the required **Centre Point** field.
+3. Open **Cogwheel** or **Timing Belt**. The point fills the required **Centre Point** field.
 4. Enter the tooth count and dimensions, check the preview and select **Run**.
 5. Finish the sketch and use SolidCraft's standard **Extrude**. For a belt or internal gear, select the ring region.
 
@@ -38,15 +40,15 @@ If no sketch is being edited, a selected reference can still be used: Run opens 
 
 | Command | Creates | Placement |
 | --- | --- | --- |
-| **Sketched Cogwheel** | External involute gear | Centre Point |
-| **Sketched Rack** | Straight rack | Pitch Line, Start Point and Back Point |
-| **Sketched Internal Gear** | Internal ring gear | Centre Point |
-| **Sketched Timing Belt** | Circular timing belt with trapezoidal teeth | Centre Point |
-| **Sketched Timing Cogwheel** | Timing pulley with adjustable clearance | Centre Point |
-| **Sketched Timing Distance Line** | Calculated centre distance for two timing pulleys | Existing straight Distance Line |
-| **Edit SketchedGears Object** | Edits an existing object | Centre/start point or master contour |
+| **Cogwheel** | External involute gear | Centre Point |
+| **Rack** | Straight rack | Pitch Line, Start Point and Back Point |
+| **Internal Gear** | Internal ring gear | Centre Point |
+| **Timing Belt** | Circular timing belt with trapezoidal teeth | Centre Point |
+| **Timing Pulley** | Timing pulley with adjustable clearance | Centre Point |
+| **Length Constraint** | Ordinary line length dimension for two timing pulleys, with signed adjustment | Existing straight line |
+| **Edit Object** | Edits an existing object | Centre/start point or master contour |
 
-All placement references are required and must belong to the same sketch. **List SketchedGears Objects** also provides object data for CLI/MCP. API entry names are `gear`, `rack`, `internal`, `belt`, `pulley`, `distance`, `edit` and `objects`.
+All placement references are required and must belong to the same sketch. **List SketchedGears Objects** also provides object data for CLI/MCP. API entry names are `gear`, `rack`, `internal`, `belt`, `pulley`, `length`, `edit` and `objects`.
 
 ### Dimensions and expressions
 
@@ -54,12 +56,12 @@ Profile fields accept numbers and SolidCraft expressions. Lengths without units 
 
 No User Parameters are created automatically. To link several objects, create a parameter such as `DriveModule = 1 mm` yourself and use it in their Module fields. Sketch dimensions and coordinate expressions retain the link even with the plugin disabled. Keep the construction circles and helper points that carry the objects' inputs and calculations.
 
-## Sketched Cogwheel
+## Cogwheel
 
 Create an external involute spur gear from an existing centre point:
 
 1. Edit a 2D sketch, exit the drawing tool and select the centre point.
-2. Open **Plugins → SketchedGears → Sketched Cogwheel**, or use the Sketch tab's SketchedGears group.
+2. Open **Sketched Gears → Cogwheel**, or use the Sketch editor's SketchedGears group.
 3. Enter the five profile values below and select **Run**.
 4. Finish the sketch, select the closed gear profile and **Extrude** to the desired width.
 5. Draw a shaft hole yourself if needed; the plugin does not add one.
@@ -84,14 +86,14 @@ Backlash reduces tooth thickness symmetrically on both flanks without changing p
 
 *Mathematical illustration, not a SolidCraft screenshot. This example uses a 40 mm pitch diameter and 24 teeth; its module differs from the default.*
 
-## Sketched Rack
+## Rack
 
 A rack uses three references in the same sketch: **Pitch Line**, **Start Point** and **Back Point**.
 
 1. Draw a straight **Pitch Line**, preferably as construction geometry so it does not split the final profile.
 2. Place a **Start Point** on the line. It marks the first rising flank's crossing of the pitch line, not the outer edge of the rack.
 3. Place a **Back Point** behind the teeth, offset both along and across the line from Start Point.
-4. Preselect the line and both points, with Start Point before Back Point, then open **Sketched Rack**. Line selection is also available in the form; use preselection for points in the active sketch.
+4. Preselect the line and both points, with Start Point before Back Point, then open **Rack**. Line selection is also available in the form; use preselection for points in the active sketch.
 5. Enter **Number Of Teeth**, **Module**, **Pressure Angle** and **Backlash**, then select **Run**.
 6. Finish the sketch and extrude its closed profile.
 
@@ -112,14 +114,14 @@ The rack has **sharp root corners and no Root Fillet Radius field**. Three norma
 
 *Mathematical illustration of a six-tooth rack, not a SolidCraft screenshot. Blue is the master tooth; the pattern extends right and the teeth point down.*
 
-## Sketched Timing Belt and Timing Cogwheel
+## Timing Belt and Timing Pulley
 
-Use **Sketched Timing Belt** and **Sketched Timing Cogwheel** together for a belt drive. The standard Cogwheel, Rack and Internal Gear use different tooth profiles.
+Use **Timing Belt** and **Timing Pulley** together for a belt drive. The standard Cogwheel, Rack and Internal Gear use different tooth profiles.
 
 ### Create the belt
 
 1. Edit your sketch, exit the drawing tool and select an existing centre point.
-2. Open **Sketched Timing Belt**.
+2. Open **Timing Belt**.
 3. Set the belt tooth count, pitch, backing thickness and tooth height, then select **Run**.
 4. Finish the sketch and select the **ring region between the toothed inner contour and outer circle** for Extrude. The empty centre is not the belt material.
 5. Set the axial belt width through Extrude; Belt Thickness is the radial backing thickness.
@@ -135,7 +137,7 @@ The belt is drawn as a circular ring for printing. Its pitch line is assumed to 
 
 ### Create the pulley
 
-1. Select the pulley's own centre point and open **Sketched Timing Cogwheel**.
+1. Select the pulley's own centre point and open **Timing Pulley**.
 2. Enter **Number Of Teeth**, **Pitch**, **Belt Thickness**, **Tooth Height** and **Clearance**.
 3. Match pitch, backing thickness and tooth height to the belt. Select **Run**, finish the sketch and extrude the closed pulley profile.
 4. Add a shaft hole or other hub geometry yourself if needed.
@@ -162,35 +164,41 @@ The timing family uses SketchedGears' own **40° trapezoidal profile**. It is T-
 
 The model preserves length along the assumed backing centreline as the belt bends around different pulleys. This is a geometric model, not a verified TPU material model. Tooth stiffness, deformation, shrinkage and pretension can affect real fit. Validate material and clearance with test prints before relying on the drive.
 
-## Sketched Timing Distance Line
+## Length Constraint
 
-This command sets an existing line's length to the nominal **centre distance between two pulleys**, using belt pitch length. It does not create pulleys or draw the belt path.
+This command sets an existing line's length to the approximate **centre distance between two pulleys**, using belt pitch length. It creates one ordinary native length dimension, without helper geometry or a stored SketchedGears object.
 
-1. Draw a straight line in the intended sketch. Construction geometry is convenient.
-2. Leave its length free to change; constrain position and direction as needed.
-3. Select the line and open **Sketched Timing Distance Line**.
-4. Enter **Pitch**, **Belt Number Of Teeth**, **Wheel 1 Number Of Teeth** and **Wheel 2 Number Of Teeth**, then select **Run**.
-5. Read **Centre Distance** in the run result. It is not a live information field in the dialog.
-6. Attach pulley centre points to the endpoints using ordinary sketch constraints if desired.
+1. Draw a straight normal or construction line in the intended sketch.
+2. Select the line and open **Length Constraint**, directly below Timing Belt.
+3. Enter **Pitch**, **Belt Number Of Teeth**, **Pulley 1 Number Of Teeth**, **Pulley 2 Number Of Teeth** and **Length Adjustment**, then select **Run**.
+4. Read **Centre Distance** in the run result. It is not a live information field in the dialog.
+5. Attach pulley centre points to the endpoints using ordinary sketch constraints if desired.
 
-The defaults are pitch `5 mm`, belt 64 teeth and pulleys 12/24 teeth. All three tooth counts must be integers from 8 to 512. The four fields accept individual values or shared expressions; no belt or pulley objects need to exist.
+The defaults are pitch `5 mm`, belt 64 teeth, pulleys 12/24 teeth and adjustment `0 mm`. Counts must be positive integers; they are not limited by the profile-generation tooth-count ranges. No belt or pulley objects need to exist.
 
-For example, **pitch 5 mm, belt 64T and pulleys 12T/24T** give a centre distance of approximately **114.601918 mm**. Changing pitch or any tooth count updates the line through native expressions. Thickness, Tooth Height and Clearance do not affect nominal pitch length or this centre-distance calculation.
+The same approximate open-belt formula as Fusion is written into the native dimension:
 
-The model is an **open belt around two pulleys**, without idlers, crossing, stretch or pretension. It conservatively requires non-overlapping pitch circles and rejects a belt that is too short. It does not calculate belt tension, load capacity or minimum teeth in mesh.
+```text
+free = BeltTeeth - (Pulley1Teeth + Pulley2Teeth) / 2
+centre = Pitch / 4 * (free + sqrt(free * free - 2 * ((Pulley2Teeth - Pulley1Teeth) / PI)^2)) + Adjustment
+```
 
-The selected line must be free to change length. Remove conflicting fixes or dimensions yourself; the plugin does not remove user constraints. The line's construction status is retained. Rerunning the command on the same tagged line reuses its definition rather than adding a second object. You can also edit it through **Edit SketchedGears Object**.
+For **pitch 5 mm, belt 64T and pulleys 12T/24T**, the result is approximately **114.602149 mm**. **Length Adjustment** changes centre distance: `-0.5 mm` brings the centres closer for slack; `+0.5 mm` moves them farther apart. It does not adjust total belt length. Inputs must leave positive centre distance and non-overlapping pitch circles when the command runs.
 
-![Mathematical open-belt diagram showing the pitch path and the selected centre-distance line](docs/distance-preview.svg)
+Shared parameter expressions remain in the dimension and update without the plugin. To change the formula later, edit that dimension directly or rerun Length Constraint on the line. An existing driving aligned line/endpoint dimension is reused. Fixed, projected or zero-length lines are rejected; remove conflicting horizontal/vertical endpoint dimensions yourself. Original construction status and placement references are retained.
+
+This is an approximate open belt around two pulleys, without idlers, crossing, stretch or pretension. It does not calculate belt tension, load capacity or minimum teeth in mesh. Later parameter edits are ordinary native expression edits; the command's physical validity checks run again when the command is rerun.
+
+![Mathematical open-belt diagram showing the pitch path and the selected centre-distance line](docs/length-preview.svg)
 
 *Mathematical pitch geometry, not a SolidCraft screenshot. The green line is centre-to-centre distance, not the straight tangent span of the belt.*
 
-## Sketched Internal Gear
+## Internal Gear
 
 Create a rigid ring gear with internal involute teeth:
 
 1. Edit the sketch, exit the drawing tool and select an existing centre point.
-2. Open **Sketched Internal Gear**.
+2. Open **Internal Gear**.
 3. Enter **Number Of Teeth**, **Module**, **Root Fillet Radius**, **Pressure Angle**, **Backlash** and **Back Thickness**, then select **Run**.
 4. Finish the sketch and extrude the **ring region between the toothed inner contour and outer circle**. Do not select the centre region as the gear material.
 
@@ -211,11 +219,11 @@ Contour validation does not check interference with a specific mating gear. Smal
 ### Edit an existing object
 
 1. Edit the object's sketch and select its **centre/start point or master contour**.
-2. Open **Edit SketchedGears Object**.
+2. Open **Edit Object**.
 3. Change the profile values in the form and select **Apply**.
 4. Check the updated profile and any downstream Extrude.
 
-If several objects share one anchor, select a master contour to identify the intended object. For Distance Line, select the tagged line. The sketch, placement references and internal identity are preserved. Move reference points with ordinary sketch tools. A successful plugin run is one Undo step; Cancel leaves the document unchanged.
+If several objects share one anchor, select a master contour to identify the intended object. Length Constraint uses an ordinary dimension and is edited directly or by rerunning its command. The sketch, placement references and internal identity are preserved. Move reference points with ordinary sketch tools. A successful plugin run is one Undo step; Cancel leaves the document unchanged.
 
 Editing changes native input dimensions; coordinate expressions and associative patterns update the contour. Master contour lines are retained. This reduces reference replacement, but does not guarantee every possible downstream edit: the known SolidCraft 0.53.0 limitation after Extrude is described under [test status](#limitations-and-test-status).
 
@@ -225,12 +233,12 @@ No User Parameters are created automatically. Create your own shared parameters 
 
 | Shared parameter example | Use in |
 | --- | --- |
-| `DrivePitch = 5 mm` | Pitch on the belt, pulleys and Distance Line |
+| `DrivePitch = 5 mm` | Pitch on the belt, pulleys and Length Constraint |
 | `BeltThickness = 2 mm` | Belt Thickness on the belt and pulleys |
 | `ToothHeight = 1.2 mm` | Tooth Height on the belt and pulleys |
-| `BeltTeeth = 64` | Belt Number Of Teeth on Distance Line; Number Of Teeth on the belt |
-| `SmallWheelTeeth = 12` | Wheel 1 Number Of Teeth on Distance Line; Number Of Teeth on the small pulley |
-| `LargeWheelTeeth = 24` | Wheel 2 Number Of Teeth on Distance Line; Number Of Teeth on the large pulley |
+| `BeltTeeth = 64` | Belt Number Of Teeth on Length Constraint; Number Of Teeth on the belt |
+| `SmallWheelTeeth = 12` | Pulley 1 Number Of Teeth on Length Constraint; Number Of Teeth on the small pulley |
+| `LargeWheelTeeth = 24` | Pulley 2 Number Of Teeth on Length Constraint; Number Of Teeth on the large pulley |
 
 These are parameters you create deliberately, not automatic links inferred from object placement. Native dimensions and expressions keep working with the plugin disabled; its custom editing forms require the plugin. Keep the construction circles and helper points that carry inputs and calculations.
 
@@ -246,9 +254,9 @@ Constrain the placement with suitable dimensions or a fix when the design allows
 - **Profile:** pressure angle greater than 0° and less than 45°. Flanks, tips and root fillets use line approximations. Undercut, tool-generated trochoids, profile shift and interference between a specific gear pair are not calculated. Backlash means tooth thinning for one object.
 - **Rack:** sharp root corners. Reversing an existing object by moving Back Point across the line or across the perpendicular through the start point is not supported.
 - **Dialogs:** calculated pitch/centre distances are returned in the run result but are not displayed as live information fields.
-- **Verification:** version 0.1.7 passes 37 native host tests and seven local tests, including the new Pitch forms. Targeted native checks cover timing creation and editing with Pitch. There are also targeted checks of line endpoints, placement and object identity. The older full geometry workflow was originally run on 0.50.0; it still stops in an editing scenario after Extrude on 0.53.0. The complete desktop workflow and physical fit have not been fully verified.
+- **Verification:** version 0.1.8 passes 38 native host tests and seven local tests, including Length Constraint and the Pitch forms. Four targeted Length Constraint checks cover native dimension reuse, signed/shared expressions, save/reopen and finished sketches. Targeted native checks cover timing creation and editing with Pitch. There are also targeted checks of line endpoints, placement and object identity. The older full geometry workflow was originally run on 0.50.0; it still stops in an editing scenario after Extrude on 0.53.0. The complete desktop workflow and physical fit have not been fully verified.
 
-See [detailed test status](docs/verification.md) and the [0.1.7 host report](docs/plugin-test-report-0.1.7.json).
+See [detailed test status](docs/verification.md) and the [0.1.8 host report](docs/plugin-test-report-0.1.8.json).
 
 ## Troubleshooting
 
@@ -258,7 +266,7 @@ See [detailed test status](docs/verification.md) and the [0.1.7 host report](doc
 | Reference belongs to another sketch | Use references from the intended sketch. Finish a different active sketch before running against a reference in a finished sketch. |
 | Rack points in the wrong direction | Check Back Point's position along and across Pitch Line. Recreate an existing rack to reverse its direction or tooth side. |
 | Extrude fills the centre of a belt or ring gear | Select the ring region between the inner contour and outer circle. |
-| Distance Line fails to change length | Check existing fixes and dimensions, and make sure the belt is long enough for non-overlapping pitch circles. |
+| Length Constraint fails to change length | Check existing fixes and dimensions, and make sure the belt is long enough for non-overlapping pitch circles. |
 | A large pattern is slow or reaches a solver limit | Check the centre point's degrees of freedom and the [performance notes](#performance). Fix placement only when your design permits it. |
 | Editing after Extrude leaves an invalid result | Review the known 0.53.0 limitation in [verification](docs/verification.md); not every downstream edit is verified. |
 
@@ -283,7 +291,7 @@ python3 -m unittest discover -s tests -v
 solidcraft-cli plugin test sketched-gears-sc --require-cases
 ```
 
-Targeted integration checks are in `tools/verify_identity.py`, `tools/verify_placement.py` and `tools/verify_endpoints.py`. Timing pitch checks are in `tools/verify_pitch.py`. They use temporary documents under `test-output/`. `tools/verify_host.py` contains the older full geometry workflow with the known limitation after Extrude described above.
+Targeted integration checks are in `tools/verify_identity.py`, `tools/verify_placement.py` and `tools/verify_endpoints.py`. Timing pitch checks are in `tools/verify_pitch.py`; Length Constraint checks are in `tools/verify_length.py`. They use temporary documents under `test-output/`. `tools/verify_host.py` contains the older full geometry workflow with the known limitation after Extrude described above.
 
 For implementation and background, see [API research and design decisions](docs/solidcraft-api-research.md), [verification](docs/verification.md) and the [development handoff](docs/session-handoff.md).
 

@@ -27,7 +27,7 @@ pub fn normalize_reference(pick: &Value, active: &Value) -> Value {
 pub fn fields(entry: &str, values: &Value) -> Result<Value, Error> {
     if !matches!(
         entry,
-        "gear" | "belt" | "pulley" | "internal" | "rack" | "distance" | "edit"
+        "gear" | "belt" | "pulley" | "internal" | "rack" | "length" | "edit"
     ) {
         return Ok(json!({}));
     }
@@ -77,7 +77,7 @@ pub fn fields(entry: &str, values: &Value) -> Result<Value, Error> {
     let mut patches = json!({});
     let keys = if entry == "rack" {
         vec!["pitch_line", "start", "back"]
-    } else if entry == "distance" {
+    } else if entry == "length" {
         vec!["line"]
     } else {
         vec![if entry == "edit" { "object" } else { "center" }]

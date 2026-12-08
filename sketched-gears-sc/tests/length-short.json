@@ -1,0 +1,17 @@
+{
+  "entry": "length",
+  "params": {
+    "line": [
+      {
+        "type": "external_sketch_curve",
+        "sketch": 1,
+        "id": "l1"
+      }
+    ],
+    "belt_teeth": "8"
+  },
+  "expect": {
+    "error": "invalid_input"
+  },
+  "design": "fixtures/active.json"
+}

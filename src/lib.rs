@@ -1,4 +1,5 @@
 mod timing_pitch;
+mod length;
 wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 #[rustfmt::skip]
 mod generated;
@@ -26,9 +27,10 @@ impl Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, Error> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let result = match entry.as_str() {
-            "gear" | "rack" | "internal" | "belt" | "pulley" | "distance" => {
+            "gear" | "rack" | "internal" | "belt" | "pulley" => {
                 backend::run(&entry, p)?
             }
+            "length" => length::run(p)?,
             "objects" => call("storage.get", json!({}))?["document"]["objects"].clone(),
             "edit" => {
                 let data = call("storage.get", json!({}))?;
@@ -58,7 +60,6 @@ impl Guest for Plugin {
                     .filter(|(_, o)| {
                         o["sketch"] == pick["sketch"]
                             && (o["anchor"] == id
-                                || o["geometry"]["line"] == id
                                 || ["points", "master_curves"].iter().any(|k| {
                                     o["geometry"][k]
                                         .as_array()

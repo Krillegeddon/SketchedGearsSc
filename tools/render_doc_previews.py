@@ -185,11 +185,11 @@ def render_timing():
 
 
 
-def render_distance():
-    from reference.distance_geometry import distance_from_inputs
+def render_length():
+    from reference.length_geometry import centre_distance
     # Use millimetres consistently for this diagram.
     module = 5/math.pi
-    centre = distance_from_inputs((module, 64, 12, 24)).centre
+    centre = centre_distance((5, 64, 12, 24))
     scale = 4
     x1, cy = 120, 205
     x2 = x1 + centre * scale
@@ -201,7 +201,7 @@ def render_distance():
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430">
 <rect width="920" height="430" fill="#f8fafc"/>
 <g font-family="sans-serif" fill="#172033">
-<text x="24" y="32" font-size="22">Timing Distance Line — nominal pitch geometry</text>
+<text x="24" y="32" font-size="22">Length Constraint — nominal pitch geometry</text>
 <text x="24" y="58" font-size="14">Pitch 5 mm · Belt 64T · Pulleys 12T / 24T · Centre distance {centre:.6f} mm</text>
 </g>
 <path d="M {ax},{ay} L {bx},{by} A {r2},{r2} 0 1 1 {bx},{2*cy-by} L {ax},{2*cy-ay} A {r1},{r1} 0 0 1 {ax},{ay}" fill="none" stroke="#d97706" stroke-width="3"/>
@@ -214,10 +214,10 @@ def render_distance():
 <text x="{x1}" y="{cy+22}" text-anchor="middle">12T</text>
 <text x="{x2}" y="{cy+22}" text-anchor="middle">24T</text>
 <text x="{(x1+x2)/2}" y="{cy-15}" text-anchor="middle">Selected line: centre to centre</text>
-<text x="24" y="370">Orange: belt pitch path · Blue: pulley pitch circles · Green: Distance Line</text>
+<text x="24" y="370">Orange: belt pitch path · Blue: pulley pitch circles · Green: constrained line</text>
 <text x="24" y="399" font-size="14" fill="#475569">Mathematical diagram, not a SolidCraft screenshot · No stretch, idlers or pretension</text>
 </g></svg>'''
-    target = Path(__file__).resolve().parents[1] / 'docs' / 'distance-preview.svg'
+    target = Path(__file__).resolve().parents[1] / 'docs' / 'length-preview.svg'
     target.write_text(svg, encoding='utf-8')
     print(target)
 
@@ -227,4 +227,4 @@ if __name__ == '__main__':
     render_rack()
     render_internal()
     render_timing()
-    render_distance()
+    render_length()
