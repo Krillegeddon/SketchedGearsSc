@@ -15,6 +15,7 @@ from reference.geometry import build_tooth
 from reference.rack_geometry import build_rack
 from reference.internal_geometry import build_internal_gear
 from reference.belt_geometry import build_belt, build_timing_wheel
+from reference.timing_arc_geometry import profile as timing_arc_profile
 
 PACKAGE=ROOT/'sketched-gears-sc'
 OUTPUT=ROOT/'test-output'/'integration'
@@ -70,6 +71,8 @@ def run(name,commands,source=None,save=True):
 
 def contour(kind,p):
     z=p.get('teeth',{'gear':24,'rack':8,'internal':64,'belt':64,'pulley':12}[kind]); m=p.get('module',1 if kind in ('gear','rack','internal') else 5/math.pi)/10
+    if kind in ('belt','pulley'):
+        return timing_arc_profile(kind,z,m*10*math.pi,p.get('thickness',2),p.get('tooth_height',1.2),p.get('clearance',.1))[2]
     a=math.radians(p.get('pressure_angle',20));b=p.get('backlash',0)/10
     if kind=='gear':g=build_tooth(z,m,p.get('fillet',.15)/10,pressure_angle=a,backlash=b)
     elif kind=='rack':g=build_rack(z,m,p.get('height',4)/10,pressure_angle=a,backlash=b)

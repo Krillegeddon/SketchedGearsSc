@@ -1,0 +1,237 @@
+{
+  "cases": [
+    {
+      "entry": "belt",
+      "ms": 294,
+      "name": "belt-invalid-tip",
+      "status": "passed"
+    },
+    {
+      "entry": "belt",
+      "ms": 62,
+      "name": "belt-missing-centre",
+      "status": "passed"
+    },
+    {
+      "entry": "belt",
+      "ms": 123,
+      "name": "belt-no-active-sketch",
+      "status": "passed"
+    },
+    {
+      "entry": "belt",
+      "ms": 122,
+      "name": "belt-other-sketch",
+      "status": "passed"
+    },
+    {
+      "entry": "belt",
+      "ms": 329,
+      "name": "belt-pitch",
+      "status": "passed"
+    },
+    {
+      "entry": "belt",
+      "ms": 240,
+      "name": "belt-preselected-centre",
+      "status": "passed"
+    },
+    {
+      "entry": "belt",
+      "ms": 246,
+      "name": "belt",
+      "status": "passed"
+    },
+    {
+      "entry": "belt",
+      "ms": 2726,
+      "name": "belt512",
+      "status": "passed"
+    },
+    {
+      "entry": "edit",
+      "ms": 59,
+      "name": "edit",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 405,
+      "name": "explicit-units",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 417,
+      "name": "gear-endpoint-active",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 430,
+      "name": "gear-endpoint-finished",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 127,
+      "name": "gear-invalid-fillet",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 457,
+      "name": "gear-local-references",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 429,
+      "name": "gear",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 794,
+      "name": "gear128",
+      "status": "passed"
+    },
+    {
+      "entry": "gear",
+      "ms": 412,
+      "name": "gear8",
+      "status": "passed"
+    },
+    {
+      "entry": "internal",
+      "ms": 530,
+      "name": "internal",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 122,
+      "name": "length-fixed",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 122,
+      "name": "length-fraction",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 119,
+      "name": "length-horizontal-dimension",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 122,
+      "name": "length-overlap",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 118,
+      "name": "length-short",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 127,
+      "name": "length-units",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 125,
+      "name": "length-wrong-sketch",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 129,
+      "name": "length-zero-pitch",
+      "status": "passed"
+    },
+    {
+      "entry": "length",
+      "ms": 135,
+      "name": "length",
+      "status": "passed"
+    },
+    {
+      "entry": "objects",
+      "ms": 67,
+      "name": "objects",
+      "status": "passed"
+    },
+    {
+      "entry": "pulley",
+      "ms": 169,
+      "name": "pulley-pitch",
+      "status": "passed"
+    },
+    {
+      "entry": "pulley",
+      "ms": 163,
+      "name": "pulley",
+      "status": "passed"
+    },
+    {
+      "entry": "pulley",
+      "ms": 1532,
+      "name": "pulley511",
+      "status": "passed"
+    },
+    {
+      "entry": "rack",
+      "ms": 145,
+      "name": "rack-local-references",
+      "status": "passed"
+    },
+    {
+      "entry": "rack",
+      "ms": 135,
+      "name": "rack",
+      "status": "passed"
+    },
+    {
+      "entry": "rack",
+      "ms": 131,
+      "name": "rack1",
+      "status": "passed"
+    },
+    {
+      "entry": "rack",
+      "ms": 464,
+      "name": "rack128",
+      "status": "passed"
+    },
+    {
+      "entry": "internal",
+      "ms": 120,
+      "name": "ring-invalid-base",
+      "status": "passed"
+    },
+    {
+      "entry": "internal",
+      "ms": 851,
+      "name": "ring128",
+      "status": "passed"
+    },
+    {
+      "entry": "pulley",
+      "ms": 159,
+      "name": "timing8",
+      "status": "passed"
+    }
+  ],
+  "failed": 0,
+  "passed": 38,
+  "plugin": "sketched-gears-sc",
+  "skipped": 0,
+  "version": "0.1.13"
+}

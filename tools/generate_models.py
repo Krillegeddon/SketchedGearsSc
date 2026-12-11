@@ -45,6 +45,17 @@ models = {
  'belt': build_belt(64,.5/math.pi,.2,.12,prefix='G'),
  'pulley': build_timing_wheel(12,.01,.5/math.pi,.2,.12,prefix='G'),
 }
+# The SolidCraft timing contour intentionally simplifies the bent trapezoid:
+# two exact concentric arcs and two straight flanks per tooth. Keep the frozen
+# sampled reference intact; use its four flank corners and one next-sector
+# root corner, so the land arc is not split at the pitch-sector boundary.
+for kind in ('belt', 'pulley'):
+    g = models[kind]
+    root = g.name('root_radius' if kind == 'belt' else 'land_radius')
+    half_root = g.name('half_root' if kind == 'belt' else 'groove_half_root')
+    next_root = g.polar('timing_next_', root,
+                        f'45 deg+(({g.name("linear_pitch")}-{half_root})/{g.name("rp")})*(1 rad)')
+    g.points = [g.points[i] for i in (4,8,12,16)] + [next_root]
 inputs = {
  'gear':['teeth','module','fillet','pressure_angle','backlash'],
  'internal':['teeth','module','fillet','pressure_angle','backlash','back_thickness'],

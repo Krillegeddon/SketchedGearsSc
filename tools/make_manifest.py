@@ -48,11 +48,11 @@ for entry in entries:
     entry['model_group']=False
     for slot in entry.get('slots',[]):
         slot.update(label=entry['input_schema']['title'],model_group=False)
-manifest={'id':'sketched-gears-sc','name':'SketchedGears','version':'0.1.11','min_host_version':'0.58.3',
+manifest={'id':'sketched-gears-sc','name':'SketchedGears','version':'0.1.13','min_host_version':'0.58.3',
  'description':'Involute gears, racks, internal gears, custom trapezoidal timing belts, pulleys and centre-distance lines as native parametric sketches.',
  'capabilities':['commands@0.2','storage@0.1','forms@0.1','dialog@0.1'],
  'runtime':{'module':'sketched-gears-sc.wasm','data_format':1,
- 'commands':['expr.evaluate','document.inspect','sketch.edit','sketch.point','sketch.line','sketch.circle.center','sketch.dimension','sketch.pattern.circular','sketch.pattern.rectangular','sketch.inspect','sketch.solve','parameters.change','storage.get','storage.set'],
+ 'commands':['expr.evaluate','document.inspect','sketch.edit','sketch.arc.center_point','sketch.point','sketch.line','sketch.circle.center','sketch.dimension','sketch.pattern.circular','sketch.pattern.rectangular','sketch.inspect','sketch.solve','parameters.change','storage.get','storage.set'],
  'entries':entries,'limits':{'fuel':1000000000,'memory_mib':64,'deadline_ms':30000}}}
 (ROOT/'sketched-gears-sc/plugin.json').write_text(json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+'\n')
 print('Manifest bytes:',(ROOT/'sketched-gears-sc/plugin.json').stat().st_size)

@@ -1,6 +1,24 @@
 # Handoff: SolidCraft port
 
-## Current version: 0.1.11, 2026-12-08
+## Current version: 0.1.13, 2026-12-11
+
+User explicitly approved two real circular arcs and two straight flanks per timing tooth, and explicitly said backward compatibility is unnecessary because testing is in empty designs. Removed the migration code. Recreate older timing objects; new objects use `geometry.placement = four_curve_timing_v1`.
+
+The frozen sampled reference is unchanged. `tools/generate_models.py` selects its four flank corners and adds the next tooth's left root corner. `emit_timing` creates two flank lines and two native centre-point arcs; the land arc is not split at the sector boundary. Both timing belts and pulleys use this representation. `reference/timing_arc_geometry.py` is an independent numeric oracle, including exact arc contributions to Green's-theorem area.
+
+The first master uses relative XY dimensions; an arc's end Y is left to its intrinsic radius equation, avoiding redundant dimensions. The second uses radii and angles from a separate 1 mm +X construction reference. Do not reference the first master's spokes for those angles: that couples the two patterns and makes even fixed-centre 512 exceed the solver limit. Current construction needs only six helper lines. Both interleaved patterns stay under 500 instances.
+
+Free-centre count edits 60→100→101→99→8→100→60, shared pitch/backing changes, centre dragging and reopen are covered. Constrained-centre 511→512 and edited-contour extrusion are covered. Free-centre 100→256 and 255→256 still produce native numerical conflicts on CLI 0.60.2, despite being below the connected-group limit. Do not claim arbitrary free-centre counts work. Existing Extrude selector problems remain separate. No desktop install, document changes, commit or push.
+
+## Version 0.1.12, 2026-12-10
+
+Fixed native timing tooth edits with a free centre. `backend::emit_timing` uses relative native XY dimensions for the first master, and radius/relative-angle dimensions on construction spokes for the second. Keep the two original partial circular patterns. Absolute coordinate fixes were stale when the solver moved a free centre; fixing the user's centre is not an acceptable remedy. Do not replace the second master's angular constraints with unsigned XY offsets: an offset reaches zero at eight teeth and can choose the wrong side when growing again. A nested three-pattern prototype also failed the 511→512 check and was discarded.
+
+Existing timing objects upgrade once through Edit Object → Apply (or the belt/pulley entry with explicit existing values). `geometry.placement = relative_dimensions_v1` marks converted objects. Release only the old master/second seed points, add native constraints while keeping all existing curves/patterns/input carriers, then restore the centre's pre-upgrade position by a native drag, never a Fix. Skip no-op input writes. Old calculation helpers are retained to avoid deleting possible user references. New objects need no coordinate-expression helpers.
+
+`tools/verify_timing_dependencies.py` checks actual segment endpoints against frozen references, free-centre motion, native edits, reopen, 511→512 with a fixed centre, edited-contour extrusion volumes and migration/idempotence from the retained 0.1.11 ZIP. Tested on CLI 0.60.2. Existing belt Extrude selectors still fail after count changes; that separate problem is not repaired. Large free patterns still hit the host's solver-group limit. No desktop installation or user-document edits were made.
+
+## Version 0.1.11, 2026-12-08
 
 User requested restoration of individual side-by-side command buttons, only in the Sketch editor. Removed the launcher entry/dialog and custom group icon. Seven interactive entries each have one Sketch ribbon slot with their readable command label and `model_group: false`. List Objects is API-only, also excluded from the Model group. No runtime.ribbon_groups declaration. Each button opens its existing command form directly. Minimum host version remains 0.58.3. No geometry changes.
 

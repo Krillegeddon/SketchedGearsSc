@@ -1,5 +1,27 @@
 # Verification
 
+## Version 0.1.13 — four-curve timing teeth, 2026-12-11
+
+The requested approximation uses two native concentric arcs and two straight flanks per tooth. The old twenty-segment contour is no longer emitted. Six construction lines control the two masters. The frozen sampled reference remains unchanged; `reference/timing_arc_geometry.py` independently calculates corner coordinates, radii and exact profile areas for the new contour.
+
+`tools/verify_timing_dependencies.py` checks both belts and pulleys through native count changes 60→100→101→99→8→100→60 with a free centre, shared pitch/backing changes, centre dragging and save/reopen. It checks every normal curve, arc radius/centre, arc/line counts, two translational degrees of freedom and analytic profile area. It also checks 511→512 with a fixed centre and closed-solid volume when extruding the edited contour. Backward compatibility was explicitly excluded; no old-object migration is implemented.
+
+Native limitations remain: isolated free-centre 100→256 and 255→256 changes produce numerical constraint conflicts on CLI 0.60.2. The source masters must use independent angular references; coupling the second master to the first through angular spokes causes fixed-centre 512 to exceed 4000 unknowns. Existing Extrude-profile selector errors are not repaired.
+
+Results on CLI 0.60.2: 38 native host cases, seven local manifest tests, 24 targeted geometry checks and both Pitch/Edit Object scenarios pass. The targeted checks inspect 9,760 tooth curves; maximum endpoint/radius/centre error is below 0.000000265 mm. A 100-tooth belt has 400 tooth curves, 601 sketch points and two free translational degrees of freedom. The component and ZIP pass package checks. Reports: [native cases](plugin-test-report-0.1.13.json), [timing geometry](timing-dependencies-report-0.1.13.json).
+
+## Version 0.1.12 — free timing centres, 2026-12-10
+
+SolidCraft CLI 0.60.2 reproduces the reported 60→70 failure with the 0.1.11 package: the free centre moves during solving while expression-fixed helper and tooth points retain stale absolute coordinates. A solved status and the reported pitch diameter do not establish that the teeth are correct.
+
+Timing objects now use native dimensions relative to the selected centre. The interleaved second master uses construction spokes, radius dimensions and relative angular dimensions; it has no absolute coordinate fixes and avoids the unsigned Cartesian-dimension branch ambiguity at eight teeth. Both original partial patterns are retained.
+
+`tools/verify_timing_dependencies.py` compares every normal tooth segment with the independent reference model after 60→70→61→8→65→60, shared pitch/backing changes, centre dragging and save/reopen for belts and pulleys. Free centres retain two degrees of freedom. It also checks 511→512 with a fixed centre, solid volume when extruding the edited contour, and a one-time migration of actually corrupted 0.1.11 geometry. Migration retains existing curve IDs, placement and expressions; repeating Apply adds no more geometry. The legacy fixture is extracted from the retained 0.1.11 installation ZIP.
+
+Results: 38 native host cases, seven local manifest tests and all 28 targeted checks pass. The targeted checks compare 48,640 tooth segments; the maximum endpoint error is below 0.000000083 mm. See the [geometry report](timing-dependencies-report-0.1.12.json). The component and installation ZIP pass package validation.
+
+The host still rejects very large free patterns at its 4000-unknown connected-group limit. This change does not fix existing Extrude profile selectors: an explicit belt-ring Extrude followed by 60→70 still fails to find its old curve set on 0.60.2. Extruding the corrected 70-tooth sketch works. No automatic Extrude repair or desktop installation is included.
+
 ## Native pulley tooth edits — 2026-12-08
 
 User edits the ordinary tooth-count dimension/parameter, not Edit Object. `tools/reproduce_pulley_profile.py` reproduces 16 → 12 → 16 → 15 → 12 after an explicitly selected-profile Extrude in an isolated CLI document. SolidCraft stores the selected contour as 320 curve IDs at 16 teeth; at 12 teeth the current contour has 240. The exact selector becomes stale and the host falls back to the profile with overlapping curves, emitting the reported warning. In this isolated case the Extrude has no feature error, stays closed and has the independently calculated correct volume. This does not prove that the user's entire document or later operations are correct.

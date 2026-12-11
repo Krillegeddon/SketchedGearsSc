@@ -18,7 +18,10 @@ fn point_at(inspect: &Value, id: &str) -> Result<Point, Error> {
         .ok_or_else(|| invalid("selection", format!("Point {id} no longer exists")))?;
     Ok([p["at"][0].as_f64().unwrap(), p["at"][1].as_f64().unwrap()])
 }
-pub(crate) fn line_ends(inspect: &Value, id: &str) -> Result<(String, String, Point, Point), Error> {
+pub(crate) fn line_ends(
+    inspect: &Value,
+    id: &str,
+) -> Result<(String, String, Point, Point), Error> {
     let c = inspect["curves"]
         .as_array()
         .and_then(|cs| cs.iter().find(|c| c["id"] == id))
@@ -141,6 +144,9 @@ fn emit_shape(
     frame: &Frame,
     _teeth: f64,
 ) -> Result<Value, Error> {
+    if matches!(kind, "belt" | "pulley") {
+        return emit_timing(model, c, name, frame);
+    }
     // SolidCraft caps one coordinate expression at 4096 bytes. Materialize
     // long calculation nodes as native helper coordinates before expanding users.
     for (i, node) in model.nodes.iter().enumerate() {
@@ -227,43 +233,10 @@ fn emit_shape(
         let _ = last;
     } else {
         let z = c.expression("teeth");
-        if matches!(kind, "belt" | "pulley") {
-            // Two interleaved partial patterns support every count through 512,
-            // including odd counts, under SolidCraft's 500-instance limit.
-            let mut second = Vec::new();
-            for (i, pair) in model.points.iter().enumerate() {
-                let x = c.expression(pair.0);
-                let y = c.expression(pair.1);
-                let a = format!("(2*PI/({z}))*(1 rad)");
-                let x2 = format!("({x})*cos({a})-({y})*sin({a})");
-                let y2 = format!("({x})*sin({a})+({y})*cos({a})");
-                second.push(create_point(
-                    &format!("{name}_second{i}"),
-                    json!(frame.place(&x2, &y2)),
-                )?);
-            }
-            let lines = call(
-                "sketch.line",
-                json!({"points":second,"infer":false,"connect":false}),
-            )?;
-            for (entities, count) in [
-                (curves.clone(), format!("ceil(({z})/2)")),
-                (
-                    lines["created"]["curves"].clone(),
-                    format!("floor(({z})/2)"),
-                ),
-            ] {
-                call(
-                    "sketch.pattern.circular",
-                    json!({"entities":entities,"center":frame.origin,"count":count,"angle":format!("(({count})-1)*720/({z}) * (1 deg)")}),
-                )?;
-            }
-        } else {
-            call(
-                "sketch.pattern.circular",
-                json!({"entities":curves,"center":frame.origin,"count":z}),
-            )?;
-        }
+        call(
+            "sketch.pattern.circular",
+            json!({"entities":curves,"center":frame.origin,"count":z}),
+        )?;
         let pitch = format!("(10 mm)*({})", c.expression("rp"));
         call(
             "sketch.circle.center",
@@ -281,6 +254,164 @@ fn emit_shape(
         json!({"master_curves":curves,"points":points.values().collect::<Vec<_>>(),"pitch_diameter_mm":if kind=="rack" {0.}else{20.*model.value("rp")}}),
     )
 }
+
+/// Keep placement in the solver's constraint graph. Coordinate expressions are
+/// evaluated before solving and behave as absolute fixes during that solve; a
+/// pattern can move a free centre underneath them. Relative dimensions instead
+/// let the centre, master tooth and all pattern instances translate together.
+fn emit_timing(model: &Model, mut c: Compiler, name: &str, frame: &Frame) -> Result<Value, Error> {
+    let draw = call;
+    let inspect = draw("sketch.inspect", json!({}))?;
+    let origin = point_at(&inspect, &frame.origin)?;
+    let point = |id: &str, at: Value| -> Result<String, Error> {
+        Ok(
+            draw("sketch.point", json!({"id":id,"point":at,"connect":false}))?["point"]
+                .as_str()
+                .unwrap()
+                .into(),
+        )
+    };
+    let contour = |points: &[String]| -> Result<Value, Error> {
+        let mut curves = Vec::new();
+        for (start, end, arc) in [(0, 1, false), (1, 2, true), (2, 3, false), (3, 4, true)] {
+            let reply = if arc {
+                draw(
+                    "sketch.arc.center_point",
+                    json!({"center":frame.origin,
+                    "start":points[start],"end":points[end],"connect":false}),
+                )?
+            } else {
+                draw(
+                    "sketch.line",
+                    json!({"points":[points[start],points[end]],
+                    "infer":false,"connect":false}),
+                )?
+            };
+            curves.extend(
+                reply["created"]["curves"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .cloned(),
+            );
+        }
+        Ok(json!(curves))
+    };
+    let mut points = Vec::new();
+    for (i, pair) in model.points.iter().enumerate() {
+        // All five master corners stay in the positive quadrant over the
+        // supported range, so both native dimensions remain positive.
+        let id = point(
+            &format!("{name}_p{i}"),
+            json!([
+                origin[0] + 10. * model.value(pair.0),
+                origin[1] + 10. * model.value(pair.1)
+            ]),
+        )?;
+        for (axis, key) in [("horizontal", pair.0), ("vertical", pair.1)] {
+            // The arc itself determines the positive Y of its end from the
+            // start radius and end X. Avoid redundant radius equations.
+            if axis == "vertical" && matches!(i, 2 | 4) {
+                continue;
+            }
+            let dimension = draw(
+                "sketch.dimension",
+                json!({"entities":[frame.origin,id],"type":axis,
+                    "value":format!("(10 mm)*({})",c.expression(key)),"scale_sketch":false}),
+            )?;
+            c.refs.insert(
+                key.into(),
+                format!("({})/(10 mm)", dimension["param"].as_str().unwrap()),
+            );
+        }
+        points.push(id);
+    }
+    let curves = contour(&points)?;
+    let z = c.expression("teeth");
+    // An independent +X reference lets the two interleaved patterns remain
+    // separate solver groups when the centre is constrained. Referencing the
+    // first tooth's spokes would couple both sets of copies through angles.
+    let axis_point = point(&format!("{name}_axis"), json!([origin[0] + 1., origin[1]]))?;
+    for (axis, value) in [("horizontal", "1 mm"), ("vertical", "0 mm")] {
+        draw(
+            "sketch.dimension",
+            json!({"entities":[frame.origin,axis_point],
+            "type":axis,"value":value,"scale_sketch":false}),
+        )?;
+    }
+    let axis = draw(
+        "sketch.line",
+        json!({"points":[axis_point,frame.origin],
+        "construction":true,"infer":false,"connect":false}),
+    )?["created"]["curves"][0]
+        .clone();
+    // Place the second seed through a radius and a relative angle. Cartesian
+    // distances are unsigned in the host and lose their side at the eight-
+    // tooth boundary. The angular step stays strictly between zero and 180.
+    let initial_angle = 2. * std::f64::consts::PI / model.value("teeth");
+    let mut second_points = Vec::new();
+    for (i, pair) in model.points.iter().enumerate() {
+        let x = c.expression(pair.0);
+        let y = c.expression(pair.1);
+        let px = model.value(pair.0);
+        let py = model.value(pair.1);
+        let id = point(
+            &format!("{name}_second{i}"),
+            json!([
+                origin[0] + 10. * (px * initial_angle.cos() - py * initial_angle.sin()),
+                origin[1] + 10. * (px * initial_angle.sin() + py * initial_angle.cos())
+            ]),
+        )?;
+        let spokes = draw(
+            "sketch.line",
+            json!({"points":[frame.origin,id],
+            "construction":true,"infer":false,"connect":false}),
+        )?;
+        let spokes = spokes["created"]["curves"].as_array().unwrap();
+        if !matches!(i, 2 | 4) {
+            draw(
+                "sketch.dimension",
+                json!({"entities":[spokes[0]],"type":"length",
+            "value":format!("(10 mm)*sqrt(({x})*({x})+({y})*({y}))"),"scale_sketch":false}),
+            )?;
+        }
+        draw(
+            "sketch.dimension",
+            json!({"entities":[axis,spokes[0]],"type":"angle",
+            "value":format!("(180-360/({z})) * (1 deg)-atan(({y})/({x}))"),"scale_sketch":false}),
+        )?;
+        second_points.push(id);
+    }
+    let second = contour(&second_points)?;
+    for (entities, count) in [
+        (curves.clone(), format!("ceil(({z})/2)")),
+        (second.clone(), format!("floor(({z})/2)")),
+    ] {
+        draw(
+            "sketch.pattern.circular",
+            json!({"entities":entities,"center":frame.origin,
+            "count":count,"angle":format!("(({count})-1)*720/({z}) * (1 deg)")}),
+        )?;
+    }
+    {
+        draw(
+            "sketch.circle.center",
+            json!({"center":frame.origin,
+        "radius":format!("(10 mm)*({})",c.expression("rp")),"construction":true,"connect":false}),
+        )?;
+        if model.outer {
+            draw(
+                "sketch.circle.center",
+                json!({"center":frame.origin,
+            "radius":format!("(10 mm)*({})",c.expression("outer_radius")),"connect":false}),
+            )?;
+        }
+    }
+    Ok(
+        json!({"master_curves":curves,"points":points,"pitch_diameter_mm":20.*model.value("rp"),
+        "placement":"four_curve_timing_v1"}),
+    )
+}
 fn update_inputs(input: &Inputs, records: &mut Value) -> Result<(), Error> {
     let mut changes = json!({});
     for (key, expression) in &input.expressions {
@@ -294,10 +425,15 @@ fn update_inputs(input: &Inputs, records: &mut Value) -> Result<(), Error> {
             .to_owned();
         let offset = r["offset"].as_f64().unwrap();
         let encoded = format!("{offset:0.17} mm + (0.1 mm)*({expression})");
+        if records[key]["expression"] == encoded {
+            continue;
+        }
         changes[&param] = json!(encoded);
         records[key]["expression"] = json!(encoded);
     }
-    call("parameters.change", json!({"changes":changes}))?;
+    if !changes.as_object().unwrap().is_empty() {
+        call("parameters.change", json!({"changes":changes}))?;
+    }
     Ok(())
 }
 /// Honour edits made directly to the native carrier dimensions. Keep a saved
@@ -336,7 +472,9 @@ pub fn live_params(object: &Value) -> Result<Value, Error> {
         }
     }
     if inputs::is_timing(kind) {
-        let module = params["module"].as_str().map(str::to_owned)
+        let module = params["module"]
+            .as_str()
+            .map(str::to_owned)
             .unwrap_or_else(|| params["module"].to_string());
         params["pitch"] = json!(inputs::pitch_from_module(&module));
     }
@@ -431,6 +569,12 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             return Err(invalid("name", "Object name is kept when editing"));
         }
         let mut updated = object;
+        if inputs::is_timing(kind) && updated["geometry"]["placement"] != "four_curve_timing_v1" {
+            return Err(invalid(
+                "object_id",
+                "Create a new timing object to use the four-curve profile",
+            ));
+        }
         update_inputs(&input, &mut updated["inputs"])?;
         if kind != "rack" {
             updated["geometry"]["pitch_diameter_mm"] =
@@ -443,9 +587,7 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
             .remove("object_id");
         objects.insert(object_id.clone(), updated);
         call("storage.set", json!({"document":{"objects":objects}}))?;
-        return Ok(
-            json!({"name":object_id,"kind":kind,"edited":true}),
-        );
+        return Ok(json!({"name":object_id,"kind":kind,"edited":true}));
     }
     // Internal identity only. Every Create run allocates the next free prefix;
     // users no longer need to name objects to avoid overwriting their metadata.
@@ -646,7 +788,12 @@ pub fn run(kind: &str, mut p: Value) -> Result<Value, Error> {
         records["height"]["source_expression"] = json!(e);
     }
     let geometry = emit_shape(
-        &model, Compiler::new(&model, refs), kind, &name, &frame, input.values["teeth"],
+        &model,
+        Compiler::new(&model, refs),
+        kind,
+        &name,
+        &frame,
+        input.values["teeth"],
     )?;
     let result = call("sketch.solve", json!({}))?;
     if result["status"] != "solved" {

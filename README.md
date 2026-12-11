@@ -10,9 +10,9 @@ SketchedGears creates standard parametric sketch objects in SolidCraft. Select a
 
 ## Install
 
-Current version: **0.1.11**. Tested with **SolidCraft CLI 0.58.3 on Linux**.
+Current version: **0.1.13**. Tested with **SolidCraft CLI 0.60.2 on Linux**.
 
-1. Download [sketched-gears-sc-0.1.11.zip](dist/sketched-gears-sc-0.1.11.zip).
+1. Download [sketched-gears-sc-0.1.13.zip](dist/sketched-gears-sc-0.1.13.zip).
 2. Open **Preferences → Plugins → Install plugin…** in SolidCraft and select the ZIP file.
 3. Use the individual command buttons in the **SketchedGears** group in the Sketch editor.
 
@@ -160,6 +160,8 @@ The pulley does not need a belt object or belt tooth count. Belt and pulleys are
 
 ### Profile and physical fit
 
+Each timing tooth consists of **two exact concentric circular arcs and two straight flanks**. The land arc spans the complete gap to the next tooth, rather than being split at the pitch-sector boundary. Six construction lines control the two master teeth, independent of tooth count. The straight flanks are an intentional approximation of the previously sampled bent flanks; corner radii, widths and pitch are retained.
+
 The timing family uses SketchedGears' own **40° trapezoidal profile**. It is T-inspired, not a certified T5, HTD or GT2 profile, and does not promise compatibility with purchased parts. There are no Pressure Angle, Backlash or Root Fillet fields for timing objects.
 
 The model preserves length along the assumed backing centreline as the belt bends around different pulleys. This is a geometric model, not a verified TPU material model. Tooth stiffness, deformation, shrinkage and pretension can affect real fit. Validate material and clearance with test prints before relying on the drive.
@@ -225,7 +227,9 @@ Contour validation does not check interference with a specific mating gear. Smal
 
 If several objects share one anchor, select a master contour to identify the intended object. Length Constraint uses an ordinary dimension and is edited directly or by rerunning its command. The sketch, placement references and internal identity are preserved. Move reference points with ordinary sketch tools. A successful plugin run is one Undo step; Cancel leaves the document unchanged.
 
-Editing changes native input dimensions; coordinate expressions and associative patterns update the contour. Master contour lines are retained. This reduces reference replacement, but does not guarantee every possible downstream edit: the known SolidCraft 0.53.0 limitation after Extrude is described under [test status](#limitations-and-test-status).
+Editing changes native input dimensions; native constraints and associative patterns update the contour. Master contour curves are retained. This reduces reference replacement, but does not guarantee every possible downstream edit: the known limitation after Extrude is described under [test status](#limitations-and-test-status).
+
+Version 0.1.13 uses a new four-curve timing contour. Create a new belt or pulley after installing it; earlier timing objects are not migrated.
 
 ### Link dimensions across objects
 
@@ -244,9 +248,11 @@ These are parameters you create deliberately, not automatic links inferred from 
 
 ## Performance
 
-**The centre point's degrees of freedom can make a large difference.** In an isolated SolidCraft test, a 60-tooth belt took about **25 seconds with a free centre point**, compared with **0.5 seconds with a fixed centre point**. These times apply to that specific test case, not all documents.
+The four-curve timing contour reduces a 100-tooth belt from 2,000 straight segments to 200 arcs and 200 straight flanks. Native parameter changes through 100/101 teeth are verified with a free centre. The two interleaved patterns use an independent direction reference so a constrained-centre 511→512 change remains within the host's solver-group limit.
 
-Constrain the placement with suitable dimensions or a fix when the design allows it. The plugin never fixes your reference points automatically. Large patterns with a free centre point can also reach SolidCraft's solver limit. [Measurements and explanation](docs/performance-60t.md).
+SolidCraft still has numerical and connected-group limits for larger free sketches. Free-centre 100→256 and 255→256 changes failed in isolated CLI 0.60.2 tests, while the 100-tooth cases passed. Fixing the centre is not required for the verified 100-tooth workflow.
+
+The older [60-tooth performance measurements](docs/performance-60t.md) concern the previous sampled contour, not this four-curve version.
 
 ## Limitations and test status
 
@@ -254,9 +260,9 @@ Constrain the placement with suitable dimensions or a fix when the design allows
 - **Profile:** pressure angle greater than 0° and less than 45°. Flanks, tips and root fillets use line approximations. Undercut, tool-generated trochoids, profile shift and interference between a specific gear pair are not calculated. Backlash means tooth thinning for one object.
 - **Rack:** sharp root corners. Reversing an existing object by moving Back Point across the line or across the perpendicular through the start point is not supported.
 - **Dialogs:** calculated pitch/centre distances are returned in the run result but are not displayed as live information fields.
-- **Verification:** version 0.1.8 passes 38 native host tests and seven local tests, including Length Constraint and the Pitch forms. Four targeted Length Constraint checks cover native dimension reuse, signed/shared expressions, save/reopen and finished sketches. Targeted native checks cover timing creation and editing with Pitch. There are also targeted checks of line endpoints, placement and object identity. The older full geometry workflow was originally run on 0.50.0; it still stops in an editing scenario after Extrude on 0.53.0. The complete desktop workflow and physical fit have not been fully verified.
+- **Verification:** version 0.1.13 tests cover every timing curve and analytic enclosed area after native count/pitch/thickness edits through 100/101 teeth, free-centre dragging and reopen, plus 511→512 with a constrained centre. The native host and local manifest suites also pass. Downstream editing of an existing belt Extrude still has a profile-selector failure on 0.60.2; the corrected sketch itself can be extruded. The complete desktop workflow and physical fit have not been fully verified. See [detailed verification](docs/verification.md).
 
-See [detailed test status](docs/verification.md) and the [0.1.8 host report](docs/plugin-test-report-0.1.8.json).
+See [detailed test status](docs/verification.md) and the [0.1.13 host report](docs/plugin-test-report-0.1.13.json).
 
 ## Troubleshooting
 
@@ -292,6 +298,8 @@ solidcraft-cli plugin test sketched-gears-sc --require-cases
 ```
 
 Targeted integration checks are in `tools/verify_identity.py`, `tools/verify_placement.py` and `tools/verify_endpoints.py`. Timing pitch checks are in `tools/verify_pitch.py`; Length Constraint checks are in `tools/verify_length.py`. They use temporary documents under `test-output/`. `tools/verify_host.py` contains the older full geometry workflow with the known limitation after Extrude described above.
+
+`python3 tools/verify_timing_dependencies.py` checks every timing curve and profile area against an independent analytic oracle, including free centres, native parameter edits through 100/101 teeth, reopen, 511→512 with a fixed centre, and extrusion of the edited contour. Large free sketches remain subject to the host's solver limits.
 
 For implementation and background, see [API research and design decisions](docs/solidcraft-api-research.md), [verification](docs/verification.md) and the [development handoff](docs/session-handoff.md).
 

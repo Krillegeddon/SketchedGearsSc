@@ -934,7 +934,11 @@ let timing20_x: f64 = (flat_end_y*(((45.0_f64*0.017453292519943295_f64)+((flat_e
 nodes.push(Node { key: "timing20_x", expression: "(flat_end_y*cos((((45.0*0.017453292519943295)+((flat_end_x/rp)*(1.0*1.0)))) * (1 rad)))", value: timing20_x });
 let timing20_y: f64 = (flat_end_y*(((45.0_f64*0.017453292519943295_f64)+((flat_end_x/rp)*(1.0_f64*1.0_f64)))).sin());
 nodes.push(Node { key: "timing20_y", expression: "(flat_end_y*sin((((45.0*0.017453292519943295)+((flat_end_x/rp)*(1.0*1.0)))) * (1 rad)))", value: timing20_y });
-Model { nodes, points: vec![("timing0_x","timing0_y"),("timing1_x","timing1_y"),("timing2_x","timing2_y"),("timing3_x","timing3_y"),("timing4_x","timing4_y"),("timing5_x","timing5_y"),("timing6_x","timing6_y"),("timing7_x","timing7_y"),("timing8_x","timing8_y"),("timing9_x","timing9_y"),("timing10_x","timing10_y"),("timing11_x","timing11_y"),("timing12_x","timing12_y"),("timing13_x","timing13_y"),("timing14_x","timing14_y"),("timing15_x","timing15_y"),("timing16_x","timing16_y"),("timing17_x","timing17_y"),("timing18_x","timing18_y"),("timing19_x","timing19_y"),("timing20_x","timing20_y")], helpers: vec![], back: vec![], outer: true }
+let timing_next_x: f64 = (root_radius*(((45.0_f64*0.017453292519943295_f64)+(((linear_pitch-half_root)/rp)*(1.0_f64*1.0_f64)))).cos());
+nodes.push(Node { key: "timing_next_x", expression: "(root_radius*cos((((45.0*0.017453292519943295)+(((linear_pitch-half_root)/rp)*(1.0*1.0)))) * (1 rad)))", value: timing_next_x });
+let timing_next_y: f64 = (root_radius*(((45.0_f64*0.017453292519943295_f64)+(((linear_pitch-half_root)/rp)*(1.0_f64*1.0_f64)))).sin());
+nodes.push(Node { key: "timing_next_y", expression: "(root_radius*sin((((45.0*0.017453292519943295)+(((linear_pitch-half_root)/rp)*(1.0*1.0)))) * (1 rad)))", value: timing_next_y });
+Model { nodes, points: vec![("timing4_x","timing4_y"),("timing8_x","timing8_y"),("timing12_x","timing12_y"),("timing16_x","timing16_y"),("timing_next_x","timing_next_y")], helpers: vec![], back: vec![], outer: true }
 }
 pub fn pulley(v: &BTreeMap<String,f64>) -> Model {
 let mut nodes=Vec::new();
@@ -1144,5 +1148,9 @@ let timing20_x: f64 = (flat_end_y*(((45.0_f64*0.017453292519943295_f64)+((flat_e
 nodes.push(Node { key: "timing20_x", expression: "(flat_end_y*cos((((45.0*0.017453292519943295)+((flat_end_x/rp)*(1.0*1.0)))) * (1 rad)))", value: timing20_x });
 let timing20_y: f64 = (flat_end_y*(((45.0_f64*0.017453292519943295_f64)+((flat_end_x/rp)*(1.0_f64*1.0_f64)))).sin());
 nodes.push(Node { key: "timing20_y", expression: "(flat_end_y*sin((((45.0*0.017453292519943295)+((flat_end_x/rp)*(1.0*1.0)))) * (1 rad)))", value: timing20_y });
-Model { nodes, points: vec![("timing0_x","timing0_y"),("timing1_x","timing1_y"),("timing2_x","timing2_y"),("timing3_x","timing3_y"),("timing4_x","timing4_y"),("timing5_x","timing5_y"),("timing6_x","timing6_y"),("timing7_x","timing7_y"),("timing8_x","timing8_y"),("timing9_x","timing9_y"),("timing10_x","timing10_y"),("timing11_x","timing11_y"),("timing12_x","timing12_y"),("timing13_x","timing13_y"),("timing14_x","timing14_y"),("timing15_x","timing15_y"),("timing16_x","timing16_y"),("timing17_x","timing17_y"),("timing18_x","timing18_y"),("timing19_x","timing19_y"),("timing20_x","timing20_y")], helpers: vec![], back: vec![], outer: false }
+let timing_next_x: f64 = (land_radius*(((45.0_f64*0.017453292519943295_f64)+(((linear_pitch-groove_half_root)/rp)*(1.0_f64*1.0_f64)))).cos());
+nodes.push(Node { key: "timing_next_x", expression: "(land_radius*cos((((45.0*0.017453292519943295)+(((linear_pitch-groove_half_root)/rp)*(1.0*1.0)))) * (1 rad)))", value: timing_next_x });
+let timing_next_y: f64 = (land_radius*(((45.0_f64*0.017453292519943295_f64)+(((linear_pitch-groove_half_root)/rp)*(1.0_f64*1.0_f64)))).sin());
+nodes.push(Node { key: "timing_next_y", expression: "(land_radius*sin((((45.0*0.017453292519943295)+(((linear_pitch-groove_half_root)/rp)*(1.0*1.0)))) * (1 rad)))", value: timing_next_y });
+Model { nodes, points: vec![("timing4_x","timing4_y"),("timing8_x","timing8_y"),("timing12_x","timing12_y"),("timing16_x","timing16_y"),("timing_next_x","timing_next_y")], helpers: vec![], back: vec![], outer: false }
 }
